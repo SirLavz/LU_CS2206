@@ -1,0 +1,2335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CS 2206 - Database Management System | Laguna University</title>
+    
+    <!-- Bootstrap 5.3 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Google Fonts: Inter & Playfair Display & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* Laguna University Custom Palette & Variables */
+        :root {
+            --lu-green-dark: #003D22;
+            --lu-green-primary: #005A32;
+            --lu-green-light: #0D7A47;
+            --lu-green-soft: #EBF5F0;
+            --lu-gold-primary: #F4B400;
+            --lu-gold-bright: #FFC82C;
+            --lu-gold-soft: #FFF9E6;
+            --lu-text-dark: #1E293B;
+            --lu-text-muted: #64748B;
+            --lu-bg-light: #F8FAFC;
+        }
+
+        html, body {
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--lu-bg-light);
+            color: var(--lu-text-dark);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Academic Typography */
+        .font-serif-academic {
+            font-family: 'Playfair Display', serif;
+        }
+
+        .font-mono-code {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Fluid Responsive Typography */
+        .lu-brand-title {
+            font-size: clamp(1.05rem, 2.2vw, 1.35rem);
+            color: var(--lu-green-dark);
+        }
+
+        .hero-title {
+            font-size: clamp(1.75rem, 4vw, 2.85rem);
+            line-height: 1.18;
+        }
+
+        .section-heading {
+            font-size: clamp(1.35rem, 2.6vw, 1.75rem);
+        }
+
+        /* Top University Branding Strip */
+        .lu-top-bar {
+            background-color: var(--lu-green-dark);
+            color: #FFFFFF;
+            font-size: 0.82rem;
+            border-bottom: 2px solid var(--lu-gold-primary);
+        }
+
+        /* Main Header & Navbar */
+        .lu-navbar {
+            background-color: #FFFFFF;
+            box-shadow: 0 4px 20px rgba(0, 61, 34, 0.08);
+            border-bottom: 1px solid rgba(0, 90, 50, 0.12);
+        }
+
+        .nav-link-custom {
+            color: var(--lu-text-dark) !important;
+            font-weight: 500;
+            padding: 0.55rem 0.95rem !important;
+            border-radius: 0.5rem;
+            min-height: 44px;
+            display: inline-flex;
+            align-items: center;
+            transition: all 0.2s ease;
+        }
+
+        .nav-link-custom:hover, .nav-link-custom.active {
+            color: var(--lu-green-primary) !important;
+            background-color: var(--lu-green-soft);
+        }
+
+        /* Hero / Course Overview Banner */
+        .course-hero {
+            background: linear-gradient(135deg, var(--lu-green-dark) 0%, var(--lu-green-primary) 72%, var(--lu-green-light) 100%);
+            color: #FFFFFF;
+            position: relative;
+            overflow: hidden;
+            border-bottom: 4px solid var(--lu-gold-primary);
+        }
+
+        .course-hero::before {
+            content: '';
+            position: absolute;
+            top: -40%;
+            right: -10%;
+            width: 480px;
+            height: 480px;
+            background: radial-gradient(circle, rgba(244, 180, 0, 0.18) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .badge-lu-gold {
+            background-color: var(--lu-gold-primary);
+            color: var(--lu-green-dark);
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .hero-stat-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            border-radius: 0.85rem;
+        }
+
+        /* Term Cards */
+        .term-card {
+            background: #FFFFFF;
+            border: 1px solid rgba(0, 90, 50, 0.14);
+            border-radius: 1rem;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+            overflow: hidden;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .term-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 18px 32px -10px rgba(0, 61, 34, 0.14);
+        }
+
+        .term-header-prelim {
+            background: linear-gradient(to right, var(--lu-green-primary), var(--lu-green-light));
+            color: #FFFFFF;
+            border-bottom: 3px solid var(--lu-gold-primary);
+        }
+
+        .term-header-midterm {
+            background: linear-gradient(to right, var(--lu-green-dark), var(--lu-green-primary));
+            color: #FFFFFF;
+            border-bottom: 3px solid var(--lu-gold-primary);
+        }
+
+        .term-header-finals {
+            background: linear-gradient(to right, #002917, var(--lu-green-dark));
+            color: #FFFFFF;
+            border-bottom: 3px solid var(--lu-gold-bright);
+        }
+
+        /* Interactive Week Links / Buttons */
+        .week-link-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.85rem 1rem;
+            margin-bottom: 0.65rem;
+            min-height: 58px;
+            background-color: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-left: 4px solid var(--lu-green-primary);
+            border-radius: 0.65rem;
+            color: var(--lu-text-dark);
+            text-decoration: none;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+        }
+
+        .week-link-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .week-link-item:hover {
+            background-color: var(--lu-green-soft);
+            border-color: var(--lu-green-primary);
+            border-left-color: var(--lu-gold-primary);
+            transform: translateX(3px);
+            color: var(--lu-green-dark);
+        }
+
+        .week-link-item.blank-week-slot {
+            border-left-color: #CBD5E1;
+            background-color: #F8FAFC;
+        }
+
+        .week-link-item.blank-week-slot:hover {
+            background-color: #F1F5F9;
+            border-color: #94A3B8;
+        }
+
+        .week-badge {
+            background-color: var(--lu-green-soft);
+            color: var(--lu-green-primary);
+            font-weight: 700;
+            font-size: 0.78rem;
+            padding: 0.32rem 0.65rem;
+            border-radius: 0.4rem;
+            white-space: nowrap;
+            transition: all 0.2s ease;
+        }
+
+        .week-link-item:hover .week-badge {
+            background-color: var(--lu-green-primary);
+            color: #FFFFFF;
+        }
+
+        .week-arrow {
+            color: var(--lu-text-muted);
+            transition: transform 0.2s ease, color 0.2s ease;
+        }
+
+        .week-link-item:hover .week-arrow {
+            color: var(--lu-gold-primary);
+            transform: translateX(3px);
+        }
+
+        /* Filter Pill Buttons & Touch Targets */
+        .filter-btn {
+            border-radius: 50rem;
+            font-weight: 600;
+            font-size: 0.88rem;
+            padding: 0.5rem 1.15rem;
+            min-height: 44px;
+            border: 1px solid var(--lu-green-primary);
+            color: var(--lu-green-primary);
+            background-color: #FFFFFF;
+            transition: all 0.2s ease;
+        }
+
+        .filter-btn:hover, .filter-btn.active {
+            background-color: var(--lu-green-primary);
+            color: #FFFFFF;
+            box-shadow: 0 4px 12px rgba(0, 90, 50, 0.2);
+        }
+
+        /* Modal Customization */
+        .modal-header-lu {
+            background: linear-gradient(135deg, var(--lu-green-dark), var(--lu-green-primary));
+            color: #FFFFFF;
+            border-bottom: 3px solid var(--lu-gold-primary);
+            position: sticky;
+            top: 0;
+            z-index: 1055;
+        }
+
+        .btn-lu-primary {
+            background-color: var(--lu-green-primary);
+            color: #FFFFFF;
+            border: none;
+            font-weight: 600;
+            min-height: 44px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-lu-primary:hover {
+            background-color: var(--lu-green-dark);
+            color: #FFFFFF;
+        }
+
+        .btn-lu-gold {
+            background-color: var(--lu-gold-primary);
+            color: var(--lu-green-dark);
+            font-weight: 700;
+            border: none;
+            min-height: 44px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-lu-gold:hover {
+            background-color: var(--lu-gold-bright);
+            color: var(--lu-green-dark);
+        }
+
+        /* SQL Code Block & Responsive Wrapper */
+        .sql-code-wrapper {
+            position: relative;
+            background-color: #0F172A;
+            color: #E2E8F0;
+            border-radius: 0.65rem;
+            border: 1px solid #334155;
+            overflow: hidden;
+            margin-bottom: 0.85rem;
+        }
+
+        .sql-code-header {
+            background-color: #1E293B;
+            padding: 0.45rem 0.85rem;
+            border-bottom: 1px solid #334155;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.75rem;
+            color: #94A3B8;
+        }
+
+        .sql-code-pre {
+            margin: 0;
+            padding: 0.85rem 1rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.82rem;
+            line-height: 1.55;
+            overflow-x: auto;
+            white-space: pre;
+            color: #F8FAFC;
+        }
+
+        .copy-sql-btn {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: #F8FAFC;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 0.35rem;
+            padding: 0.25rem 0.6rem;
+            font-size: 0.74rem;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .copy-sql-btn:hover {
+            background-color: var(--lu-gold-primary);
+            color: var(--lu-green-dark);
+            border-color: var(--lu-gold-primary);
+        }
+
+        /* Responsive Tables */
+        .table-responsive-lu {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            border-radius: 0.5rem;
+            border: 1px solid #CBD5E1;
+            margin-bottom: 0.85rem;
+        }
+
+        .table-lu {
+            margin-bottom: 0;
+            font-size: 0.82rem;
+            white-space: nowrap;
+        }
+
+        .table-lu thead th {
+            background-color: var(--lu-green-dark);
+            color: #FFFFFF;
+            font-weight: 600;
+            border-bottom: 2px solid var(--lu-gold-primary);
+        }
+
+        /* Accordion Styling inside Modals */
+        .accordion-button:not(.collapsed) {
+            background-color: var(--lu-green-soft);
+            color: var(--lu-green-dark);
+            font-weight: 600;
+            box-shadow: inset 0 -1px 0 rgba(0, 90, 50, 0.15);
+        }
+
+        .accordion-button:focus {
+            box-shadow: 0 0 0 0.2rem rgba(0, 90, 50, 0.18);
+        }
+
+        /* XAMPP IDE Mock Styling */
+        .xampp-window {
+            border: 1px solid #CBD5E1;
+            border-radius: 0.65rem;
+            overflow: hidden;
+            background: #FFFFFF;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+        }
+
+        .xampp-titlebar {
+            background: linear-gradient(to right, #334155, #1E293B);
+            color: #FFFFFF;
+            padding: 0.45rem 0.85rem;
+            font-size: 0.78rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        /* Normalization Visualizer Animations */
+        @keyframes normSplitFadeIn {
+            0% {
+                opacity: 0;
+                transform: translateY(14px) scale(0.97);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @keyframes normHighlightPulse {
+            0%, 100% {
+                box-shadow: 0 0 0 0 rgba(244, 180, 0, 0.4);
+            }
+            50% {
+                box-shadow: 0 0 0 6px rgba(244, 180, 0, 0);
+            }
+        }
+
+        .norm-table-card {
+            animation: normSplitFadeIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            border: 1.5px solid rgba(0, 90, 50, 0.22);
+            border-radius: 0.65rem;
+            background: #FFFFFF;
+            overflow: hidden;
+        }
+
+        .norm-table-card.highlight-split {
+            border-color: var(--lu-gold-primary);
+            animation: normSplitFadeIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards, normHighlightPulse 1.6s ease-in-out 1;
+        }
+
+        .badge-pk {
+            background-color: #FEF3C7;
+            color: #92400E;
+            border: 1px solid #F59E0B;
+            font-size: 0.68rem;
+            padding: 0.1rem 0.35rem;
+            border-radius: 0.25rem;
+            font-weight: 700;
+        }
+
+        .badge-fk {
+            background-color: #DBEAFE;
+            color: #1E40AF;
+            border: 1px solid #3B82F6;
+            font-size: 0.68rem;
+            padding: 0.1rem 0.35rem;
+            border-radius: 0.25rem;
+            font-weight: 700;
+        }
+
+        .anomaly-flash-cell {
+            background-color: #FEE2E2 !important;
+            color: #991B1B !important;
+            font-weight: 700;
+            transition: background-color 0.3s ease;
+        }
+
+        .safe-flash-cell {
+            background-color: #DCFCE7 !important;
+            color: #166534 !important;
+            font-weight: 700;
+            transition: background-color 0.3s ease;
+        }
+
+        /* Footer */
+        .lu-footer {
+            background-color: var(--lu-green-dark);
+            color: rgba(255, 255, 255, 0.88);
+            border-top: 4px solid var(--lu-gold-primary);
+            margin-top: auto;
+        }
+
+        .lu-footer a {
+            color: rgba(255, 255, 255, 0.82);
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+
+        .lu-footer a:hover {
+            color: var(--lu-gold-bright);
+        }
+
+        @media (max-width: 575.98px) {
+            .week-link-item {
+                padding: 0.75rem 0.85rem;
+            }
+            .sql-code-pre {
+                font-size: 0.76rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Institutional Bar -->
+    <div class="lu-top-bar py-1 px-3">
+        <div class="container d-flex flex-wrap justify-content-between align-items-center gap-1">
+            <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-mortarboard-fill text-warning"></i>
+                <span>Republic of the Philippines • Province of Laguna</span>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <span>College of Computing Studies</span>
+                <span class="d-none d-sm-inline">•</span>
+                <span class="d-none d-sm-inline">OBTLP Course Portal</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Navigation Header (Typography-Only Branding — Zero Seal/Logo Graphics) -->
+    <nav class="navbar navbar-expand-lg lu-navbar sticky-top py-2">
+        <div class="container">
+            <a class="navbar-brand text-decoration-none py-1" href="#">
+                <span class="d-block font-serif-academic fw-bold lh-1 lu-brand-title">LAGUNA UNIVERSITY</span>
+                <small class="text-uppercase fw-semibold d-block mt-1" style="color: var(--lu-green-primary); font-size: 0.7rem; letter-spacing: 0.8px;">
+                    College of Computing Studies • Excellence • Integrity • Service
+                </small>
+            </a>
+
+            <!-- Mobile Hamburger Toggle -->
+            <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#luMainNav" aria-controls="luMainNav" aria-expanded="false" aria-label="Toggle navigation" style="min-width: 44px; min-height: 44px;">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <!-- Navigation Links -->
+            <div class="collapse navbar-collapse" id="luMainNav">
+                <ul class="navbar-nav ms-auto mb-2 mb-lg-0 gap-1 align-items-lg-center">
+                    <li class="nav-item">
+                        <a class="nav-link nav-link-custom active" href="#overview">Overview</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link nav-link-custom" href="#prelim-section">Prelim</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link nav-link-custom" href="#midterm-section">Midterm</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link nav-link-custom" href="#finals-section">Finals</a>
+                    </li>
+                    <li class="nav-item ms-lg-2 mt-2 mt-lg-0">
+                        <button type="button" class="btn btn-lu-gold btn-sm px-3 rounded-pill w-100 w-lg-auto" onclick="openSyllabusModal()">
+                            <i class="bi bi-journal-bookmark-fill me-1"></i> OBTLP Syllabus & Grading
+                        </button>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Course Overview Banner -->
+    <header id="overview" class="course-hero py-4 py-md-5">
+        <div class="container position-relative">
+            <div class="row align-items-center g-4">
+                <div class="col-lg-8">
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                        <span class="badge badge-lu-gold px-3 py-2 rounded-pill text-uppercase">CS 2206</span>
+                        <span class="badge bg-white text-dark px-3 py-2 rounded-pill fw-semibold">3 Units (2 Lec / 1 Lab)</span>
+                        <span class="badge bg-dark bg-opacity-50 text-warning border border-warning border-opacity-50 px-3 py-2 rounded-pill">
+                            Instructor III Ronald T. Lava, MSIT
+                        </span>
+                    </div>
+                    <h1 class="hero-title fw-bold font-serif-academic mb-3">Database Management System</h1>
+                    <p class="lead text-white-50 mb-4 fs-6" style="max-width: 700px;">
+                        An Outcomes-Based Teaching and Learning Plan (OBTLP) covering relational joins in MySQL/XAMPP, database normalization (1NF–BCNF), transaction concurrency control, MySQL views, stored routines, triggers, cursors, indexing, and database security administration.
+                    </p>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a href="#modules-container" class="btn btn-lu-gold px-4 py-2 rounded-pill shadow-sm d-inline-flex align-items-center">
+                            <i class="bi bi-collection-play-fill me-2"></i>Explore 18-Week Modules
+                        </a>
+                        <button type="button" class="btn btn-outline-light px-4 py-2 rounded-pill" style="min-height: 44px;" onclick="openSyllabusModal()">
+                            <i class="bi bi-award me-2"></i>CILOs & Grading System
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Quick Course Metadata Card -->
+                <div class="col-lg-4">
+                    <div class="hero-stat-card p-3 p-md-4">
+                        <h6 class="text-uppercase fw-bold text-warning mb-3 small" style="letter-spacing: 1px;">
+                            <i class="bi bi-card-checklist me-2"></i>OBTLP Course Metadata
+                        </h6>
+                        <ul class="list-unstyled mb-0 d-flex flex-column gap-2 small">
+                            <li class="d-flex justify-content-between border-bottom border-light border-opacity-10 pb-2">
+                                <span class="text-white-50">Course Code:</span>
+                                <span class="fw-semibold">CS 2206</span>
+                            </li>
+                            <li class="d-flex justify-content-between border-bottom border-light border-opacity-10 pb-2">
+                                <span class="text-white-50">Department:</span>
+                                <span class="fw-semibold">College of Computing Studies</span>
+                            </li>
+                            <li class="d-flex justify-content-between border-bottom border-light border-opacity-10 pb-2">
+                                <span class="text-white-50">Faculty:</span>
+                                <span class="fw-semibold">Ronald T. Lava, MSIT</span>
+                            </li>
+                            <li class="d-flex justify-content-between border-bottom border-light border-opacity-10 pb-2">
+                                <span class="text-white-50">Assessment Tasks:</span>
+                                <span class="fw-semibold text-warning">60% of Term Grade</span>
+                            </li>
+                            <li class="d-flex justify-content-between pt-1">
+                                <span class="text-white-50">Major Term Exams:</span>
+                                <span class="fw-semibold text-warning">40% of Term Grade</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area: Interactive Term Modules -->
+    <main id="modules-container" class="container my-4 my-md-5">
+        
+        <!-- Section Header, Live Search & Interactive Term Filter -->
+        <div class="row g-3 align-items-end mb-4 pb-3 border-bottom">
+            <div class="col-12 col-lg-5">
+                <h2 class="section-heading fw-bold mb-1" style="color: var(--lu-green-dark);">Course Learning Modules</h2>
+                <p class="text-muted mb-0 small">Click any week to open detailed lectures, XAMPP SQL labs, Venn diagrams, and interactive visualizers.</p>
+            </div>
+
+            <!-- Live Search Input -->
+            <div class="col-12 col-md-6 col-lg-3">
+                <div class="input-group">
+                    <span class="input-group-text bg-white border-end-0 text-success"><i class="bi bi-search"></i></span>
+                    <input type="text" id="moduleSearchInput" class="form-control border-start-0 ps-0" style="min-height: 44px;" placeholder="Search week or topic..." onkeyup="searchModules()">
+                </div>
+            </div>
+            
+            <!-- Term Filter Pills -->
+            <div class="col-12 col-md-6 col-lg-4 d-flex flex-wrap justify-content-lg-end gap-2" role="group" aria-label="Filter by academic term">
+                <button type="button" class="btn filter-btn active" onclick="filterTerms('all', this)">All</button>
+                <button type="button" class="btn filter-btn" onclick="filterTerms('prelim', this)">Prelim</button>
+                <button type="button" class="btn filter-btn" onclick="filterTerms('midterm', this)">Midterm</button>
+                <button type="button" class="btn filter-btn" onclick="filterTerms('finals', this)">Finals</button>
+            </div>
+        </div>
+
+        <!-- Three Term Cards Grid -->
+        <div class="row g-4">
+            
+            <!-- ==================== PRELIM TERM (WEEKS 1-6) ==================== -->
+            <div class="col-12 col-md-6 col-xl-4 term-column" data-term="prelim" id="prelim-section">
+                <div class="term-card">
+                    <div class="term-header-prelim p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="badge bg-warning text-dark fw-bold">PRELIM PERIOD • WEEKS 1–6</span>
+                            <i class="bi bi-database-fill fs-4 text-warning"></i>
+                        </div>
+                        <h3 class="h4 fw-bold mb-1">Prelim Modules</h3>
+                        <p class="small text-white-50 mb-0">Joins, Normalization, Transactions & Views</p>
+                    </div>
+                    <div class="p-3 p-sm-4 flex-grow-1 d-flex flex-column justify-content-between bg-white">
+                        <div>
+                            <!-- Week 1 -->
+                            <div class="week-link-item" role="button" tabindex="0" data-search="week 1 orientation vmo ccs module 1 joins cartesian product aliases" onclick="openWeekModal(1)">
+                                <div class="d-flex align-items-center gap-3 overflow-hidden">
+                                    <span class="week-badge">Week 1</span>
+                                    <div class="text-truncate">
+                                        <div class="fw-semibold small text-truncate">Orientation & Intro to Joins</div>
+                                        <div class="text-muted text-truncate" style="font-size: 0.74rem;">LU VMO, CCS Goals & Module 1 Lesson 1</div>
+                                    </div>
+                                </div>
+                                <i class="bi bi-chevron-right week-arrow ms-2"></i>
+                            </div>
+
+                            <!-- Week 2 -->
+                            <div class="week-link-item" role="button" tabindex="0" data-search="week 2 inner left right join xampp phpmyadmin venn diagram classicmodels" onclick="openWeekModal(2)">
+                                <div class="d-flex align-items-center gap-3 overflow-hidden">
+                                    <span class="week-badge">Week 2</span>
+                                    <div class="text-truncate">
+                                        <div class="fw-semibold small text-truncate">SQL Joins, Venn & XAMPP IDE</div>
+                                        <div class="text-muted text-truncate" style="font-size: 0.74rem;">INNER, LEFT, RIGHT Joins & classicmodels</div>
+                                    </div>
+                                </div>
+                                <i class="bi bi-chevron-right week-arrow ms-2"></i>
+                            </div>
+
+                            <!-- Week 3 -->
+                            <div class="week-link-item" role="button" tabindex="0" data-search="week 3 module 2 normalization 1nf 2nf 3nf bcnf anomalies visualizer animation" onclick="openWeekModal(3)">
+                                <div class="d-flex align-items-center gap-3 overflow-hidden">
+                                    <span class="week-badge">Week 3</span>
+                                    <div class="text-truncate">
+                                        <div class="fw-semibold small text-truncate">Database Normalization (1NF–BCNF)</div>
+                                        <div class="text-muted text-truncate" style="font-size: 0.74rem;">Module 2 & Animated Table Visualizer</div>
+                                    </div>
+                                </div>
+                                <i class="bi bi-chevron-right week-arrow ms-2"></i>
+                            </div>
+
+                            <!-- Week 4 -->
+                            <div class="week-link-item" role="button" tabindex="0" data-search="week 4 module 3 transactions concurrency acid 2pl deadlock wait-die" onclick="openWeekModal(4)">
+                                <div class="d-flex align-items-center gap-3 overflow-hidden">
+                                    <span class="week-badge">Week 4</span>
+                                    <div class="text-truncate">
+                                        <div class="fw-semibold small text-truncate">Transactions & Concurrency Control</div>
+                                        <div class="text-muted text-truncate" style="font-size: 0.74rem;">Module 3: ACID, 2PL & Deadlocks</div>
+                                    </div>
+                                </div>
+                                <i class="bi bi-chevron-right week-arrow ms-2"></i>
+                            </div>
+
+                            <!-- Week 5 -->
+                            <div class="week-link-item" role="button" tabindex="0" data-search="week 5 module 4 mysql views definer invoker merge temptable check option sakila" onclick="openWeekModal(5)">
+                                <div class="d-flex align-items-center gap-3 overflow-hidden">
+                                    <span class="week-badge">Week 5</span>
+                                    <div class="text-truncate">
+                                        <div class="fw-semibold small text-truncate">MySQL Views & Security</div>
+                                        <div class="text-muted text-truncate" style="font-size: 0.74rem;">Module 4: Algorithms, Check Option & Sakila</div>
+                                    </div>
+                                </div>
+                                <i class="bi bi-chevron-right week-arrow ms-2"></i>
+                            </div>
+
+                            <!-- Week 6 (BLANK SLOT AS REQUESTED) -->
+                            <div class="week-link-item blank-week-slot" role="button" tabindex="0" data-search="week 6" onclick="openWeekModal(6)">
+                                <div class="d-flex align-items-center gap-3">
+                                    <span class="week-badge bg-secondary bg-opacity-10 text-secondary">Week 6</span>
+                                    <div>
+                                        <div class="fw-semibold small">&nbsp;</div>
+                                        <div class="text-muted" style="font-size: 0.74rem;">&nbsp;</div>
+                                    </div>
+                                </div>
+                                <i class="bi bi-chevron-right week-arrow ms-2"></i>
+                            </div>
+                        </div>
+
+                        <div class="mt-3 pt-3 border-top d-flex justify-content-between align-items-center text-muted small">
+                            <span><i class="bi bi-layers me-1 text-success"></i>Modules 1–4</span>
+                            <span class="fw-semibold text-success">Prelim Period</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== MIDTERM TERM (WEEKS 7-12) ==================== -->
+            <div class="col-12 col-md-6 col-xl-4 term-column" data-term="midterm" id="midterm-section">
+                <div class="term-card">
+                    <div class="term-header-midterm p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="badge bg-warning text-dark fw-bold">MIDTERM PERIOD • WEEKS 7–12</span>
+                            <i class="bi bi-code-square fs-4 text-warning"></i>
+                        </div>
+                        <h3 class="h4 fw-bold mb-1">Midterm Modules</h3>
+                        <p class="small text-white-50 mb-0">Stored Routines, Triggers, Events & Cursors</p>
+                    </div>
+                    <div class="p-3 p-sm-4 flex-grow-1 d-flex flex-column justify-content-between bg-white">
+                        <div>
+                            <!-- Week 7 -->
+                            <div class="week-link-item" role="button" tabindex="0" data-search="week 7 stored procedures delimiter create procedure call" onclick="openWeekModal(7)">
+                                <div class="d-flex align-items-center gap-3 overflow-hidden">
+                                    <span class="week-badge">Week 7</span>
+                                    <div class="text-truncate">
+                                        <div class="fw-semibold small text-truncate">MySQL Stored Procedures</div>
+                                        <div class="text-muted text-truncate" style="font-size: 0.74rem;">DELIMITER, CREATE PROCEDURE & CALL</div>
+                                    </div>
+                                </div>
+                                <i class="bi bi-chevron-right week-arrow ms-2"></i>
+                            </div>
+
+                            <!-- Week 8 -->
+                            <div class="week-link-item" role="button" tabindex="0" data-search="week 8 variables parameters in out inout declare set" onclick="openWeekModal(8)">
+                                <div class="d-flex align-items-center gap-3 overflow-hidden">
+                                    <span class="week-badge">Week 8</span>
+                                    <div class="text-truncate">
+                                        <div class="fw-semibold small text-truncate">Variables & Routine Parameters</div>
+                                        <div class="text-muted text-truncate" style="font-size: 0.74rem;">DECLARE, SET, IN, OUT & INOUT Modes</div>
+                                    </div>
+                                </div>
+                                <i class="bi bi-chevron-right week-arrow ms-2"></i>
+                            </div>
+
+                            <!-- Week 9 -->
+                            <div class="week-link-item" role="button" tabindex="0" data-search="week 9 stored functions compound statements if case loop while repeat" onclick="openWeekModal(9)">
+                                <div class="d-flex align-items-center gap-3 overflow-hidden">
+                                    <span class="week-badge">Week 9</span>
+                                    <div class="text-truncate">
+                                        <div class="fw-semibold small text-truncate">Stored Functions & Flow Control</div>
+                                        <div class="text-muted text-truncate" style="font-size: 0.74rem;">DETERMINISTIC, IF/CASE & Loops</div>
+                                    </div>
+                                </div>
+                                <i class="bi bi-chevron-right week-arrow ms-2"></i>
+                            </div>
+
+                            <!-- Week 10 -->
+                            <div class="week-link-item" role="button" tabindex="0" data-search="week 10 triggers scheduled events before after insert update delete old new" onclick="openWeekModal(10)">
+                                <div class="d-flex align-items-center gap-3 overflow-hidden">
+                                    <span class="week-badge">Week 10</span>
+                                    <div class="text-truncate">
+                                        <div class="fw-semibold small text-truncate">Database Triggers & Events</div>
+                                        <div class="text-muted text-truncate" style="font-size: 0.74rem;">BEFORE/AFTER Triggers & Event Scheduler</div>
+                                    </div>
+                                </div>
+                                <i class="bi bi-chevron-right week-arrow ms-2"></i>
+                            </div>
+
+                            <!-- Week 11 -->
+                            <div class="week-link-item" role="button" tabindex="0" data-search="week 11 mysql cursors declare open fetch close continue handler" onclick="openWeekModal(11)">
+                                <div class="d-flex align-items-center gap-3 overflow-hidden">
+                                    <span class="week-badge">Week 11</span>
+                                    <div class="text-truncate">
+                                        <div class="fw-semibold small text-truncate">MySQL Cursors & Row Processing</div>
+                                        <div class="text-muted text-truncate" style="font-size: 0.74rem;">OPEN, FETCH, CLOSE & NOT FOUND Handler</div>
+                                    </div>
+                                </div>
+                                <i class="bi bi-chevron-right week-arrow ms-2"></i>
+                            </div>
+
+                            <!-- Week 12 (BLANK SLOT AS REQUESTED) -->
+                            <div class="week-link-item blank-week-slot" role="button" tabindex="0" data-search="week 12" onclick="openWeekModal(12)">
+                                <div class="d-flex align-items-center gap-3">
+                                    <span class="week-badge bg-secondary bg-opacity-10 text-secondary">Week 12</span>
+                                    <div>
+                                        <div class="fw-semibold small">&nbsp;</div>
+                                        <div class="text-muted" style="font-size: 0.74rem;">&nbsp;</div>
+                                    </div>
+                                </div>
+                                <i class="bi bi-chevron-right week-arrow ms-2"></i>
+                            </div>
+                        </div>
+
+                        <div class="mt-3 pt-3 border-top d-flex justify-content-between align-items-center text-muted small">
+                            <span><i class="bi bi-cpu me-1 text-success"></i>Server-Side SQL</span>
+                            <span class="fw-semibold text-success">Midterm Period</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== FINALS TERM (WEEKS 13-18) ==================== -->
+            <div class="col-12 col-md-12 col-xl-4 term-column" data-term="finals" id="finals-section">
+                <div class="term-card">
+                    <div class="term-header-finals p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="badge bg-warning text-dark fw-bold">FINALS PERIOD • WEEKS 13–18</span>
+                            <i class="bi bi-shield-lock-fill fs-4 text-warning"></i>
+                        </div>
+                        <h3 class="h4 fw-bold mb-1">Finals Modules</h3>
+                        <p class="small text-white-50 mb-0">Indexing, Full-Text Search & DB Administration</p>
+                    </div>
+                    <div class="p-3 p-sm-4 flex-grow-1 d-flex flex-column justify-content-between bg-white">
+                        <div>
+                            <!-- Week 13 -->
+                            <div class="week-link-item" role="button" tabindex="0" data-search="week 13 indexing b-tree composite prefix explain query optimization" onclick="openWeekModal(13)">
+                                <div class="d-flex align-items-center gap-3 overflow-hidden">
+                                    <span class="week-badge">Week 13</span>
+                                    <div class="text-truncate">
+                                        <div class="fw-semibold small text-truncate">MySQL Indexing & Query Tuning</div>
+                                        <div class="text-muted text-truncate" style="font-size: 0.74rem;">B-Tree, Composite Indexes & EXPLAIN</div>
+                                    </div>
+                                </div>
+                                <i class="bi bi-chevron-right week-arrow ms-2"></i>
+                            </div>
+
+                            <!-- Week 14 -->
+                            <div class="week-link-item" role="button" tabindex="0" data-search="week 14 full-text search match against natural language boolean mode" onclick="openWeekModal(14)">
+                                <div class="d-flex align-items-center gap-3 overflow-hidden">
+                                    <span class="week-badge">Week 14</span>
+                                    <div class="text-truncate">
+                                        <div class="fw-semibold small text-truncate">MySQL Full-Text Search</div>
+                                        <div class="text-muted text-truncate" style="font-size: 0.74rem;">FULLTEXT Index, MATCH() & BOOLEAN MODE</div>
+                                    </div>
+                                </div>
+                                <i class="bi bi-chevron-right week-arrow ms-2"></i>
+                            </div>
+
+                            <!-- Week 15 -->
+                            <div class="week-link-item" role="button" tabindex="0" data-search="week 15 user administration create user alter drop password policy" onclick="openWeekModal(15)">
+                                <div class="d-flex align-items-center gap-3 overflow-hidden">
+                                    <span class="week-badge">Week 15</span>
+                                    <div class="text-truncate">
+                                        <div class="fw-semibold small text-truncate">MySQL User Administration</div>
+                                        <div class="text-muted text-truncate" style="font-size: 0.74rem;">CREATE/ALTER/DROP USER & Account Locking</div>
+                                    </div>
+                                </div>
+                                <i class="bi bi-chevron-right week-arrow ms-2"></i>
+                            </div>
+
+                            <!-- Week 16 -->
+                            <div class="week-link-item" role="button" tabindex="0" data-search="week 16 access control grant revoke privileges roles least privilege" onclick="openWeekModal(16)">
+                                <div class="d-flex align-items-center gap-3 overflow-hidden">
+                                    <span class="week-badge">Week 16</span>
+                                    <div class="text-truncate">
+                                        <div class="fw-semibold small text-truncate">Access Control (GRANT & REVOKE)</div>
+                                        <div class="text-muted text-truncate" style="font-size: 0.74rem;">Privilege Levels, Roles & Least Privilege</div>
+                                    </div>
+                                </div>
+                                <i class="bi bi-chevron-right week-arrow ms-2"></i>
+                            </div>
+
+                            <!-- Week 17 -->
+                            <div class="week-link-item" role="button" tabindex="0" data-search="week 17 database maintenance backup mysqldump security hardening summary" onclick="openWeekModal(17)">
+                                <div class="d-flex align-items-center gap-3 overflow-hidden">
+                                    <span class="week-badge">Week 17</span>
+                                    <div class="text-truncate">
+                                        <div class="fw-semibold small text-truncate">Maintenance & Security Hardening</div>
+                                        <div class="text-muted text-truncate" style="font-size: 0.74rem;">mysqldump Backup, Restore & Audit Summary</div>
+                                    </div>
+                                </div>
+                                <i class="bi bi-chevron-right week-arrow ms-2"></i>
+                            </div>
+
+                            <!-- Week 18 (BLANK SLOT AS REQUESTED) -->
+                            <div class="week-link-item blank-week-slot" role="button" tabindex="0" data-search="week 18" onclick="openWeekModal(18)">
+                                <div class="d-flex align-items-center gap-3">
+                                    <span class="week-badge bg-secondary bg-opacity-10 text-secondary">Week 18</span>
+                                    <div>
+                                        <div class="fw-semibold small">&nbsp;</div>
+                                        <div class="text-muted" style="font-size: 0.74rem;">&nbsp;</div>
+                                    </div>
+                                </div>
+                                <i class="bi bi-chevron-right week-arrow ms-2"></i>
+                            </div>
+                        </div>
+
+                        <div class="mt-3 pt-3 border-top d-flex justify-content-between align-items-center text-muted small">
+                            <span><i class="bi bi-shield-check me-1 text-success"></i>DBA & Optimization</span>
+                            <span class="fw-semibold text-success">Finals Period</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Academic Footer for Laguna University (Typography-Only Branding) -->
+    <footer class="lu-footer pt-5 pb-4">
+        <div class="container">
+            <div class="row g-4 pb-4 border-bottom border-light border-opacity-10">
+                <div class="col-lg-5">
+                    <h5 class="font-serif-academic fw-bold text-white mb-1">LAGUNA UNIVERSITY</h5>
+                    <p class="small text-warning fw-semibold mb-2">College of Computing Studies • CS 2206</p>
+                    <p class="small text-white-50 mb-2">
+                        Laguna Sports Complex, Brgy. Bubukal, Santa Cruz, Laguna, Philippines 4009
+                    </p>
+                    <p class="small text-white-50 mb-0">
+                        Instructor: <strong>Instructor III Ronald T. Lava, MSIT</strong>
+                    </p>
+                </div>
+
+                <div class="col-lg-3 col-6">
+                    <h6 class="text-uppercase fw-bold text-warning mb-3 small" style="letter-spacing: 0.8px;">Quick Term Links</h6>
+                    <ul class="list-unstyled small d-flex flex-column gap-2">
+                        <li><a href="#prelim-section"><i class="bi bi-chevron-right me-1"></i>Prelim (Weeks 1–6)</a></li>
+                        <li><a href="#midterm-section"><i class="bi bi-chevron-right me-1"></i>Midterm (Weeks 7–12)</a></li>
+                        <li><a href="#finals-section"><i class="bi bi-chevron-right me-1"></i>Finals (Weeks 13–18)</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-4 col-6">
+                    <h6 class="text-uppercase fw-bold text-warning mb-3 small" style="letter-spacing: 0.8px;">Course Resources</h6>
+                    <ul class="list-unstyled small d-flex flex-column gap-2">
+                        <li><a href="javascript:void(0)" onclick="openSyllabusModal()"><i class="bi bi-journal-check me-1"></i>OBTLP CILOs & Grading</a></li>
+                        <li><a href="javascript:void(0)" onclick="openWeekModal(2)"><i class="bi bi-terminal me-1"></i>XAMPP & Venn Diagram Lab</a></li>
+                        <li><a href="javascript:void(0)" onclick="openWeekModal(3)"><i class="bi bi-diagram-3 me-1"></i>Normalization Visualizer</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center pt-3 small text-white-50 text-center text-sm-start">
+                <div>&copy; 2026 Laguna University — College of Computing Studies. CS 2206 Database Management System.</div>
+                <div class="mt-2 mt-sm-0 text-warning">Excellence • Integrity • Service</div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Interactive Week Module Modal (Fullscreen on Mobile) -->
+    <div class="modal fade" id="weekDetailModal" tabindex="-1" aria-labelledby="weekDetailModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-xl modal-fullscreen-sm-down">
+            <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+                <div class="modal-header modal-header-lu px-3 px-md-4 py-3">
+                    <div class="pe-2">
+                        <span id="modalTermBadge" class="badge bg-warning text-dark fw-bold mb-1">PRELIM TERM</span>
+                        <h5 class="modal-title font-serif-academic fw-bold fs-5 fs-md-4 mb-0" id="weekDetailModalLabel">Week 1</h5>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" style="min-width: 44px; min-height: 44px;" onclick="closeWeekModal()" aria-label="Close"></button>
+                </div>
+
+                <!-- Dynamic Modal Body -->
+                <div class="modal-body p-3 p-md-4" id="weekModalBody">
+                    <!-- Populated dynamically via JS -->
+                </div>
+
+                <!-- Sticky Footer with Previous / Next Week Navigation -->
+                <div class="modal-footer bg-light px-3 px-md-4 py-2 d-flex justify-content-between align-items-center">
+                    <button type="button" id="prevWeekBtn" class="btn btn-outline-success rounded-pill px-3" style="min-height: 44px;" onclick="navigateWeek(-1)">
+                        <i class="bi bi-arrow-left me-1"></i> Previous Week
+                    </button>
+                    <button type="button" class="btn btn-secondary rounded-pill px-3 d-none d-sm-inline-block" style="min-height: 44px;" onclick="closeWeekModal()">
+                        Close
+                    </button>
+                    <button type="button" id="nextWeekBtn" class="btn btn-lu-primary rounded-pill px-3" style="min-height: 44px;" onclick="navigateWeek(1)">
+                        Next Week <i class="bi bi-arrow-right ms-1"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- OBTLP Course Syllabus & Grading Modal -->
+    <div class="modal fade" id="syllabusInfoModal" tabindex="-1" aria-labelledby="syllabusInfoModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg modal-fullscreen-sm-down">
+            <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+                <div class="modal-header modal-header-lu p-4">
+                    <h5 class="modal-title font-serif-academic fw-bold" id="syllabusInfoModalLabel">
+                        <i class="bi bi-journal-check me-2 text-warning"></i>CS 2206 OBTLP Outcomes & Grading System
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" onclick="closeSyllabusModal()" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <h6 class="fw-bold text-uppercase small text-success mb-2">Course Intended Learning Outcomes (CILOs)</h6>
+                    <ul class="small text-dark ps-3 d-flex flex-column gap-2 mb-4">
+                        <li><strong>CILO 1:</strong> Formulate multi-table SQL queries (INNER, LEFT, RIGHT Joins) and normalize unnormalized relations up to BCNF to eliminate data anomalies.</li>
+                        <li><strong>CILO 2:</strong> Analyze transaction management principles (ACID), concurrency control protocols (2PL, Validation), deadlock resolution, and secure MySQL Views.</li>
+                        <li><strong>CILO 3:</strong> Develop server-side database routines including Stored Procedures, Stored Functions, Triggers, Scheduled Events, and Cursors.</li>
+                        <li><strong>CILO 4:</strong> Optimize query performance using B-Tree and Full-Text indexes and enforce database security via MySQL user administration and privilege controls.</li>
+                    </ul>
+
+                    <h6 class="fw-bold text-uppercase small text-success mb-2">Laguna University OBTLP Grading System</h6>
+                    <div class="table-responsive-lu">
+                        <table class="table table-bordered table-sm table-lu mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Grade Component</th>
+                                    <th>Weight</th>
+                                    <th>Scope & Coverage</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="fw-semibold">Assessment Tasks (Class Standing)</td>
+                                    <td class="fw-bold text-success">60%</td>
+                                    <td>Laboratory Exercises, SQL Scripts, Module Assessment Tasks, Quizzes & Recitation</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-semibold">Major Term Examinations</td>
+                                    <td class="fw-bold text-success">40%</td>
+                                    <td>Prelim Examination (Week 6), Midterm Examination (Week 12), Final Examination (Week 18)</td>
+                                </tr>
+                                <tr class="table-warning">
+                                    <td class="fw-bold">Total Term Grade</td>
+                                    <td class="fw-bold">100%</td>
+                                    <td>Computed per term (Prelim, Midterm, Finals) per LU Academic Guidelines</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-lu-primary rounded-pill px-4" onclick="closeSyllabusModal()">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5.3 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Application Logic -->
+    <script>
+        let currentActiveWeek = 1;
+        let normExampleKey = 'A';
+        let normCurrentStage = 0;
+        let normAutoTimer = null;
+
+        // Helper: Copy SQL code to clipboard using execCommand fallback
+        function copySqlCode(btnElement) {
+            const wrapper = btnElement.closest('.sql-code-wrapper');
+            const pre = wrapper ? wrapper.querySelector('pre') : null;
+            if (!pre) return;
+
+            const textArea = document.createElement('textarea');
+            textArea.value = pre.textContent;
+            textArea.style.position = 'fixed';
+            textArea.style.left = '-9999px';
+            document.body.appendChild(textArea);
+            textArea.select();
+            try {
+                document.execCommand('copy');
+                const originalHtml = btnElement.innerHTML;
+                btnElement.innerHTML = '<i class="bi bi-check2 me-1"></i>Copied!';
+                btnElement.classList.add('bg-success', 'text-white');
+                setTimeout(() => {
+                    btnElement.innerHTML = originalHtml;
+                    btnElement.classList.remove('bg-success', 'text-white');
+                }, 1800);
+            } catch (err) {
+                console.error('Copy failed', err);
+            }
+            document.body.removeChild(textArea);
+        }
+
+        // Helper: Render a styled SQL block with Copy button
+        function renderSqlBlock(title, sqlText) {
+            return `
+                <div class="sql-code-wrapper">
+                    <div class="sql-code-header">
+                        <span><i class="bi bi-filetype-sql me-1 text-warning"></i>${title}</span>
+                        <button type="button" class="copy-sql-btn" onclick="copySqlCode(this)">
+                            <i class="bi bi-clipboard me-1"></i>Copy SQL
+                        </button>
+                    </div>
+                    <pre class="sql-code-pre">${sqlText}</pre>
+                </div>
+            `;
+        }
+
+        // Normalization Visualizer Dataset (Week 3)
+        const normalizationDatasets = {
+            A: {
+                label: "Example A: Module 2 Textbook Schema (SUPPLIER, DEPARTMENT, WORKS_ON, EMPLOYEE & SUPPLIES)",
+                stages: [
+                    {
+                        step: 0,
+                        code: "UNF",
+                        title: "0. Unnormalized Form (UNF) — Composite & Multi-Valued Attributes",
+                        rule: "Contains composite attributes (Address = Street, City, Zip) and multi-valued repeating groups (Dlocations = {Bellaire, Sugarland, Houston}).",
+                        tables: [
+                            {
+                                name: "SUPPLIER_RAW",
+                                highlight: true,
+                                columns: [
+                                    { name: "SNo", key: "PK" },
+                                    { name: "Sname", key: "" },
+                                    { name: "Address (Composite: Street, City, Zip)", key: "" }
+                                ],
+                                rows: [
+                                    ["S1", "Alpha Corp", "12 Rizal St, Santa Cruz, 4009"],
+                                    ["S2", "Beta Supply", "45 Mabini Ave, Calamba, 4027"]
+                                ]
+                            },
+                            {
+                                name: "DEPARTMENT_RAW",
+                                highlight: true,
+                                columns: [
+                                    { name: "Dnumber", key: "PK" },
+                                    { name: "Dname", key: "" },
+                                    { name: "Dlocations (Multi-Valued)", key: "" }
+                                ],
+                                rows: [
+                                    ["5", "Research", "{Bellaire, Sugarland, Houston}"],
+                                    ["4", "Administration", "{Stafford}"]
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        step: 1,
+                        code: "1NF",
+                        title: "1. First Normal Form (1NF) — Atomic Domains & Decomposed Multi-Valued Sets",
+                        rule: "Every attribute holds a single atomic value. Composite Address is split into atomic columns, and multi-valued Dlocations is decomposed into DEP_LOCATION(Dnumber, Dlocation).",
+                        tables: [
+                            {
+                                name: "SUPPLIER_1NF",
+                                highlight: true,
+                                columns: [
+                                    { name: "SNo", key: "PK" },
+                                    { name: "Sname", key: "" },
+                                    { name: "Street", key: "" },
+                                    { name: "City", key: "" },
+                                    { name: "Zip", key: "" }
+                                ],
+                                rows: [
+                                    ["S1", "Alpha Corp", "12 Rizal St", "Santa Cruz", "4009"],
+                                    ["S2", "Beta Supply", "45 Mabini Ave", "Calamba", "4027"]
+                                ]
+                            },
+                            {
+                                name: "DEPARTMENT",
+                                highlight: true,
+                                columns: [
+                                    { name: "Dnumber", key: "PK" },
+                                    { name: "Dname", key: "" }
+                                ],
+                                rows: [
+                                    ["5", "Research"],
+                                    ["4", "Administration"]
+                                ]
+                            },
+                            {
+                                name: "DEP_LOCATION",
+                                highlight: true,
+                                columns: [
+                                    { name: "Dnumber", key: "PK/FK" },
+                                    { name: "Dlocation", key: "PK" }
+                                ],
+                                rows: [
+                                    ["5", "Bellaire"],
+                                    ["5", "Sugarland"],
+                                    ["5", "Houston"],
+                                    ["4", "Stafford"]
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        step: 2,
+                        code: "2NF",
+                        title: "2. Second Normal Form (2NF) — Eliminating Partial Functional Dependencies",
+                        rule: "In R1(EmpID, Pnumber, Hours, Pname, Plocation), Pname and Plocation depend only on part of the composite key (Pnumber). Decompose into WORKS_ON and PROJECT.",
+                        tables: [
+                            {
+                                name: "WORKS_ON (2NF)",
+                                highlight: true,
+                                columns: [
+                                    { name: "EmpID", key: "PK" },
+                                    { name: "Pnumber", key: "PK/FK" },
+                                    { name: "Hours", key: "" }
+                                ],
+                                rows: [
+                                    ["123456789", "1", "32.5"],
+                                    ["123456789", "2", "7.5"],
+                                    ["333445555", "2", "10.0"]
+                                ]
+                            },
+                            {
+                                name: "PROJECT (2NF)",
+                                highlight: true,
+                                columns: [
+                                    { name: "Pnumber", key: "PK" },
+                                    { name: "Pname", key: "" },
+                                    { name: "Plocation", key: "" }
+                                ],
+                                rows: [
+                                    ["1", "ProductX", "Bellaire"],
+                                    ["2", "ProductY", "Sugarland"]
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        step: 3,
+                        code: "3NF",
+                        title: "3. Third Normal Form (3NF) — Eliminating Transitive Dependencies",
+                        rule: "In EMPLOYEE_DEPT(EmpID, Ename, Dnumber, Dname, Dmgr_ssn), EmpID → Dnumber → {Dname, Dmgr_ssn} is a transitive dependency. Split into EMPLOYEE and DEPARTMENT.",
+                        tables: [
+                            {
+                                name: "EMPLOYEE (3NF)",
+                                highlight: true,
+                                columns: [
+                                    { name: "EmpID", key: "PK" },
+                                    { name: "Ename", key: "" },
+                                    { name: "Dnumber", key: "FK" }
+                                ],
+                                rows: [
+                                    ["123456789", "John B. Smith", "5"],
+                                    ["333445555", "Franklin T. Wong", "5"],
+                                    ["987654321", "Jennifer S. Wallace", "4"]
+                                ]
+                            },
+                            {
+                                name: "DEPARTMENT (3NF)",
+                                highlight: true,
+                                columns: [
+                                    { name: "Dnumber", key: "PK" },
+                                    { name: "Dname", key: "" },
+                                    { name: "Dmgr_ssn", key: "" }
+                                ],
+                                rows: [
+                                    ["5", "Research", "333445555"],
+                                    ["4", "Administration", "987654321"]
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        step: 4,
+                        code: "BCNF",
+                        title: "4. Boyce-Codd Normal Form (BCNF) — Every Determinant Must Be a Superkey",
+                        rule: "In SUPPLIES_3NF(SNo, Sname, PNo, Qty) with candidate keys {SNo, PNo} and {Sname, PNo}, Sname → SNo violates BCNF because Sname is not a superkey. Decompose into SUPPLIES and SUPPLIER.",
+                        tables: [
+                            {
+                                name: "SUPPLIES (BCNF)",
+                                highlight: true,
+                                columns: [
+                                    { name: "SNo", key: "PK/FK" },
+                                    { name: "PNo", key: "PK" },
+                                    { name: "Qty", key: "" }
+                                ],
+                                rows: [
+                                    ["S1", "P1", "300"],
+                                    ["S1", "P2", "200"],
+                                    ["S2", "P1", "400"]
+                                ]
+                            },
+                            {
+                                name: "SUPPLIER (BCNF)",
+                                highlight: true,
+                                columns: [
+                                    { name: "SNo", key: "PK" },
+                                    { name: "Sname", key: "UNIQUE" }
+                                ],
+                                rows: [
+                                    ["S1", "Alpha Corp"],
+                                    ["S2", "Beta Supply"]
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            },
+            B: {
+                label: "Example B: Module 2 Assessment Dataset (Customer–Product–Supplier Orders)",
+                stages: [
+                    {
+                        step: 0,
+                        code: "UNF",
+                        title: "0. Unnormalized Form (UNF) — Repeating Groups & Multi-Row Redundancy",
+                        rule: "Customer orders contain repeating product lists in single cells and duplicate supplier phone numbers (CALL-MI, BE-REAL) across multiple rows.",
+                        tables: [
+                            {
+                                name: "CUSTOMER_ORDERS_UNF",
+                                highlight: true,
+                                columns: [
+                                    { name: "CustID", key: "PK" },
+                                    { name: "CustName", key: "" },
+                                    { name: "Products_Ordered (Repeating)", key: "" },
+                                    { name: "Supplier", key: "" },
+                                    { name: "SuppPhone", key: "" }
+                                ],
+                                rows: [
+                                    ["C01", "Juan Dela Cruz", "P01 (Xiaomi 14), P02 (Redmi Note)", "Mi News", "CALL-MI"],
+                                    ["C02", "Maria Santos", "P01 (Xiaomi 14)", "Mi News", "CALL-MI"],
+                                    ["C03", "Pedro Reyes", "P03 (Realme 12)", "Be Real", "BE-REAL"]
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        step: 1,
+                        code: "1NF",
+                        title: "1. First Normal Form (1NF) — Flattened Atomic Rows",
+                        rule: "Each cell holds an atomic value with composite primary key (CustID, ProdID). Redundant supplier details remain susceptible to update anomalies.",
+                        tables: [
+                            {
+                                name: "ORDER_LINE_1NF",
+                                highlight: true,
+                                columns: [
+                                    { name: "CustID", key: "PK" },
+                                    { name: "CustName", key: "" },
+                                    { name: "ProdID", key: "PK" },
+                                    { name: "ProdName", key: "" },
+                                    { name: "SuppID", key: "" },
+                                    { name: "SuppName", key: "" },
+                                    { name: "SuppPhone", key: "" }
+                                ],
+                                rows: [
+                                    ["C01", "Juan Dela Cruz", "P01", "Xiaomi 14", "SUP1", "Mi News", "CALL-MI"],
+                                    ["C01", "Juan Dela Cruz", "P02", "Redmi Note", "SUP1", "Mi News", "CALL-MI"],
+                                    ["C02", "Maria Santos", "P01", "Xiaomi 14", "SUP1", "Mi News", "CALL-MI"],
+                                    ["C03", "Pedro Reyes", "P03", "Realme 12", "SUP2", "Be Real", "BE-REAL"]
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        step: 2,
+                        code: "2NF",
+                        title: "2. Second Normal Form (2NF) — Remove Partial Dependencies",
+                        rule: "CustName depends only on CustID, while ProdName and Supplier attributes depend only on ProdID. Decompose into CUSTOMERS, ORDER_ITEMS, and PRODUCTS_2NF.",
+                        tables: [
+                            {
+                                name: "CUSTOMERS (2NF)",
+                                highlight: true,
+                                columns: [
+                                    { name: "CustID", key: "PK" },
+                                    { name: "CustName", key: "" }
+                                ],
+                                rows: [
+                                    ["C01", "Juan Dela Cruz"],
+                                    ["C02", "Maria Santos"],
+                                    ["C03", "Pedro Reyes"]
+                                ]
+                            },
+                            {
+                                name: "ORDER_ITEMS (2NF)",
+                                highlight: true,
+                                columns: [
+                                    { name: "CustID", key: "PK/FK" },
+                                    { name: "ProdID", key: "PK/FK" }
+                                ],
+                                rows: [
+                                    ["C01", "P01"],
+                                    ["C01", "P02"],
+                                    ["C02", "P01"],
+                                    ["C03", "P03"]
+                                ]
+                            },
+                            {
+                                name: "PRODUCTS_2NF",
+                                highlight: true,
+                                columns: [
+                                    { name: "ProdID", key: "PK" },
+                                    { name: "ProdName", key: "" },
+                                    { name: "SuppID", key: "" },
+                                    { name: "SuppName", key: "" },
+                                    { name: "SuppPhone", key: "" }
+                                ],
+                                rows: [
+                                    ["P01", "Xiaomi 14", "SUP1", "Mi News", "CALL-MI"],
+                                    ["P02", "Redmi Note", "SUP1", "Mi News", "CALL-MI"],
+                                    ["P03", "Realme 12", "SUP2", "Be Real", "BE-REAL"]
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        step: 3,
+                        code: "3NF",
+                        title: "3. Third Normal Form (3NF) — Remove Transitive Supplier Dependency",
+                        rule: "ProdID → SuppID → {SuppName, SuppPhone} is transitive. Extract SUPPLIERS so Mi News's phone number (CALL-MI) is stored in exactly one tuple.",
+                        tables: [
+                            {
+                                name: "PRODUCTS (3NF)",
+                                highlight: true,
+                                columns: [
+                                    { name: "ProdID", key: "PK" },
+                                    { name: "ProdName", key: "" },
+                                    { name: "SuppID", key: "FK" }
+                                ],
+                                rows: [
+                                    ["P01", "Xiaomi 14", "SUP1"],
+                                    ["P02", "Redmi Note", "SUP1"],
+                                    ["P03", "Realme 12", "SUP2"]
+                                ]
+                            },
+                            {
+                                name: "SUPPLIERS (3NF)",
+                                highlight: true,
+                                columns: [
+                                    { name: "SuppID", key: "PK" },
+                                    { name: "SuppName", key: "" },
+                                    { name: "SuppPhone", key: "" }
+                                ],
+                                rows: [
+                                    ["SUP1", "Mi News", "CALL-MI"],
+                                    ["SUP2", "Be Real", "BE-REAL"]
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        step: 4,
+                        code: "BCNF",
+                        title: "4. Boyce-Codd Normal Form (BCNF) — Verified Superkey Determinants",
+                        rule: "Every non-trivial functional dependency across CUSTOMERS, ORDER_ITEMS, PRODUCTS, and SUPPLIERS has a superkey on its left-hand side. Zero update, insertion, or deletion anomalies remain.",
+                        tables: [
+                            {
+                                name: "CUSTOMERS (BCNF)",
+                                highlight: false,
+                                columns: [{ name: "CustID", key: "PK" }, { name: "CustName", key: "" }],
+                                rows: [["C01", "Juan Dela Cruz"], ["C02", "Maria Santos"], ["C03", "Pedro Reyes"]]
+                            },
+                            {
+                                name: "ORDER_ITEMS (BCNF)",
+                                highlight: false,
+                                columns: [{ name: "CustID", key: "PK/FK" }, { name: "ProdID", key: "PK/FK" }],
+                                rows: [["C01", "P01"], ["C01", "P02"], ["C02", "P01"], ["C03", "P03"]]
+                            },
+                            {
+                                name: "PRODUCTS (BCNF)",
+                                highlight: false,
+                                columns: [{ name: "ProdID", key: "PK" }, { name: "ProdName", key: "" }, { name: "SuppID", key: "FK" }],
+                                rows: [["P01", "Xiaomi 14", "SUP1"], ["P02", "Redmi Note", "SUP1"], ["P03", "Realme 12", "SUP2"]]
+                            },
+                            {
+                                name: "SUPPLIERS (BCNF)",
+                                highlight: true,
+                                columns: [{ name: "SuppID", key: "PK" }, { name: "SuppName", key: "" }, { name: "SuppPhone", key: "" }],
+                                rows: [["SUP1", "Mi News", "CALL-MI"], ["SUP2", "Be Real", "BE-REAL"]]
+                            }
+                        ]
+                    }
+                ]
+            }
+        };
+
+        function stopNormAutoPlay() {
+            if (normAutoTimer) {
+                clearInterval(normAutoTimer);
+                normAutoTimer = null;
+            }
+            const autoBtn = document.getElementById('normAutoBtn');
+            if (autoBtn) {
+                autoBtn.innerHTML = '<i class="bi bi-play-fill me-1"></i>Auto-Play Animation';
+                autoBtn.classList.remove('btn-danger');
+                autoBtn.classList.add('btn-lu-gold');
+            }
+        }
+
+        function toggleNormAutoPlay() {
+            if (normAutoTimer) {
+                stopNormAutoPlay();
+                return;
+            }
+            const autoBtn = document.getElementById('normAutoBtn');
+            if (autoBtn) {
+                autoBtn.innerHTML = '<i class="bi bi-stop-fill me-1"></i>Stop Animation';
+                autoBtn.classList.remove('btn-lu-gold');
+                autoBtn.classList.add('btn-danger');
+            }
+            normAutoTimer = setInterval(() => {
+                normCurrentStage = (normCurrentStage + 1) % 5;
+                renderNormalizationVisualizer();
+            }, 2200);
+        }
+
+        function setNormExample(key) {
+            stopNormAutoPlay();
+            normExampleKey = key;
+            normCurrentStage = 0;
+            renderNormalizationVisualizer();
+        }
+
+        function setNormStage(stepIndex) {
+            stopNormAutoPlay();
+            normCurrentStage = Math.max(0, Math.min(4, stepIndex));
+            renderNormalizationVisualizer();
+        }
+
+        function stepNormStage(delta) {
+            stopNormAutoPlay();
+            normCurrentStage = Math.max(0, Math.min(4, normCurrentStage + delta));
+            renderNormalizationVisualizer();
+        }
+
+        function triggerAnomalyComparison() {
+            const box = document.getElementById('anomalyComparisonResult');
+            if (!box) return;
+            box.innerHTML = `
+                <div class="row g-2 mt-2">
+                    <div class="col-md-6">
+                        <div class="p-2 rounded-3 border border-danger bg-danger bg-opacity-10 small">
+                            <div class="fw-bold text-danger mb-1"><i class="bi bi-exclamation-triangle-fill me-1"></i>UNF / 1NF Update Hazard</div>
+                            Updating <strong>Mi News</strong> phone from <code>CALL-MI</code> to <code>0917-888-XIAOMI</code> requires modifying <strong>3 separate rows</strong>. Missing 1 row creates an inconsistent database state!
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="p-2 rounded-3 border border-success bg-success bg-opacity-10 small">
+                            <div class="fw-bold text-success mb-1"><i class="bi bi-shield-fill-check me-1"></i>3NF / BCNF Single-Tuple Integrity</div>
+                            In normalized <code>SUPPLIERS</code>, <strong>Mi News</strong> appears in <strong>1 single row (SUP1)</strong>. Updating <code>CALL-MI</code> once automatically propagates via foreign key <code>SuppID</code>!
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderNormalizationVisualizer() {
+            const container = document.getElementById('normVisualizerStageArea');
+            if (!container) return;
+
+            const dataset = normalizationDatasets[normExampleKey];
+            const stage = dataset.stages[normCurrentStage];
+
+            // Update example toggle buttons
+            const btnA = document.getElementById('normExBtnA');
+            const btnB = document.getElementById('normExBtnB');
+            if (btnA && btnB) {
+                btnA.className = normExampleKey === 'A' ? 'btn btn-sm btn-lu-primary rounded-pill px-3' : 'btn btn-sm btn-outline-success rounded-pill px-3';
+                btnB.className = normExampleKey === 'B' ? 'btn btn-sm btn-lu-primary rounded-pill px-3' : 'btn btn-sm btn-outline-success rounded-pill px-3';
+            }
+
+            // Update stage pills
+            for (let i = 0; i < 5; i++) {
+                const pill = document.getElementById(`normStagePill-${i}`);
+                if (pill) {
+                    pill.className = i === normCurrentStage
+                        ? 'btn btn-sm btn-lu-primary fw-bold rounded-pill px-3'
+                        : 'btn btn-sm btn-outline-secondary rounded-pill px-3';
+                }
+            }
+
+            const tablesHtml = stage.tables.map(tbl => {
+                const thHtml = tbl.columns.map(col => {
+                    let badge = '';
+                    if (col.key === 'PK') badge = '<span class="badge-pk ms-1">PK</span>';
+                    else if (col.key === 'FK') badge = '<span class="badge-fk ms-1">FK</span>';
+                    else if (col.key === 'PK/FK') badge = '<span class="badge-pk ms-1">PK</span><span class="badge-fk ms-1">FK</span>';
+                    else if (col.key === 'UNIQUE') badge = '<span class="badge bg-info text-dark ms-1" style="font-size:0.65rem;">UNIQUE</span>';
+                    return `<th>${col.name}${badge}</th>`;
+                }).join('');
+
+                const trHtml = tbl.rows.map(row => {
+                    const tds = row.map(cell => {
+                        let cellClass = '';
+                        if (cell.includes('CALL-MI') || cell.includes('BE-REAL')) {
+                            cellClass = normCurrentStage >= 3 ? 'safe-flash-cell' : 'anomaly-flash-cell';
+                        }
+                        return `<td class="${cellClass}">${cell}</td>`;
+                    }).join('');
+                    return `<tr>${tds}</tr>`;
+                }).join('');
+
+                return `
+                    <div class="col-12 ${stage.tables.length > 1 ? 'col-lg-6' : ''}">
+                        <div class="norm-table-card ${tbl.highlight ? 'highlight-split' : ''} h-100">
+                            <div class="px-3 py-2 d-flex justify-content-between align-items-center" style="background-color: var(--lu-green-soft); border-bottom: 1px solid rgba(0,90,50,0.15);">
+                                <span class="fw-bold small font-mono-code" style="color: var(--lu-green-dark);">
+                                    <i class="bi bi-table me-1 text-success"></i>${tbl.name}
+                                </span>
+                                <span class="badge bg-success">${stage.code}</span>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table table-sm table-bordered table-lu mb-0">
+                                    <thead><tr>${thHtml}</tr></thead>
+                                    <tbody>${trHtml}</tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            container.innerHTML = `
+                <div class="alert alert-warning border-warning mb-3 py-2 px-3 small">
+                    <div class="fw-bold text-dark mb-1"><i class="bi bi-lightning-charge-fill text-warning me-1"></i>${stage.title}</div>
+                    <div class="text-dark">${stage.rule}</div>
+                </div>
+                <div class="row g-3">
+                    ${tablesHtml}
+                </div>
+            `;
+        }
+
+        // Complete Curriculum Data for Weeks 1–18 (Weeks 6, 12, 18 strictly blank)
+        const courseWeeks = {
+            1: {
+                term: "PRELIM TERM • ORIENTATION & MODULE 1",
+                title: "Week 1: Course Orientation & Introduction to SQL Joins",
+                html: `
+                    <div class="alert alert-success border-success small mb-3">
+                        <strong>Course:</strong> CS 2206 - Database Management System | <strong>Instructor:</strong> Instructor III Ronald T. Lava, MSIT | <strong>Institution:</strong> Laguna University — College of Computing Studies
+                    </div>
+
+                    <div class="accordion" id="week1Accordion">
+                        <!-- Orientation -->
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#w1Orient">
+                                    <i class="bi bi-building-check me-2 text-success"></i>Part 1: Laguna University VMO, CCS Goals & Class Policies
+                                </button>
+                            </h2>
+                            <div id="w1Orient" class="accordion-collapse collapse show" data-bs-parent="#week1Accordion">
+                                <div class="accordion-body small">
+                                    <div class="row g-3 mb-3">
+                                        <div class="col-md-6">
+                                            <div class="p-3 rounded-3 h-100" style="background-color: var(--lu-green-soft);">
+                                                <h6 class="fw-bold text-success">Laguna University Vision & Mission</h6>
+                                                <p class="mb-2"><strong>Vision:</strong> Laguna University shall be a socially responsive educational institution of choice providing holistically developed individuals in the Asia-Pacific Region.</p>
+                                                <p class="mb-0"><strong>Mission:</strong> Laguna University is committed to produce academically prepared and technically skilled individuals who are socially and morally upright citizens.</p>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="p-3 rounded-3 h-100" style="background-color: var(--lu-gold-soft);">
+                                                <h6 class="fw-bold" style="color:#785A00;">College of Computing Studies (CCS) Goals & Policies</h6>
+                                                <p class="mb-2"><strong>CCS Goals:</strong> Produce globally competitive IT/CS professionals equipped with analytical, software engineering, and database administration competencies.</p>
+                                                <p class="mb-0"><strong>Core Class Values:</strong> <em>Discipline</em> (punctuality, academic honesty, timely SQL lab submission) and <em>Devoutness</em> (respect, integrity, and ethical stewardship of data).</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Module 1 Lesson 1 -->
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#w1Lesson1">
+                                    <i class="bi bi-diagram-2-fill me-2 text-success"></i>Part 2: Module 1 Lesson 1 — Introduction to Joins & Cartesian Product
+                                </button>
+                            </h2>
+                            <div id="w1Lesson1" class="accordion-collapse collapse" data-bs-parent="#week1Accordion">
+                                <div class="accordion-body small">
+                                    <p>Relational databases normalize entities into separate tables to eliminate redundancy. <strong>SQL Joins</strong> recombine related records across multiple tables using common key columns in a single <code>SELECT</code> query.</p>
+                                    
+                                    <h6 class="fw-bold text-success mt-3">1. General Join Syntax</h6>
+                                    ${renderSqlBlock('SQL SELECT Join Grammar', `SELECT column_list\nFROM <table_reference> | <join_definition>\nWHERE search_condition;`)}
+
+                                    <h6 class="fw-bold text-success mt-3">2. Cartesian Product (Cross Join) Hazard: artist × painting</h6>
+                                    <p>Omitting a join condition produces a <strong>Cartesian Product</strong> where every row in the first table pairs with every row in the second table. If <code>artist</code> has <strong>100 rows</strong> and <code>painting</code> has <strong>200 rows</strong>, an unconstrained join yields <strong>100 × 200 = 20,000 rows</strong>!</p>
+
+                                    ${renderSqlBlock('Cartesian Product vs. Proper Join Conditions (WHERE, ON, USING)', `-- 1. Unconstrained Cartesian Product (100 x 200 = 20,000 rows!)\nSELECT * FROM artist, painting;\n\n-- 2. Comma-style join with WHERE filter & Table Aliases\nSELECT a.a_id, a.name, p.title\nFROM artist AS a, painting AS p\nWHERE a.a_id = p.a_id;\n\n-- 3. ANSI SQL INNER JOIN with ON clause\nSELECT a.a_id, a.name, p.title\nFROM artist a\nINNER JOIN painting p ON a.a_id = p.a_id;\n\n-- 4. ANSI SQL INNER JOIN with USING(a_id) when column names match\nSELECT a_id, a.name, p.title\nFROM artist a\nINNER JOIN painting p USING (a_id);`)}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            2: {
+                term: "PRELIM TERM • MODULE 1 (LESSONS 2–4)",
+                title: "Week 2: INNER, LEFT & RIGHT Joins — Venn Diagrams & XAMPP IDE Lab",
+                html: `
+                    <div class="accordion" id="week2Accordion">
+                        <!-- Visual SVG Venn Diagrams -->
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#w2Venn">
+                                    <i class="bi bi-intersect me-2 text-success"></i>Lesson 2: Visual Venn Diagrams (INNER, LEFT, Anti-Join & RIGHT JOIN)
+                                </button>
+                            </h2>
+                            <div id="w2Venn" class="accordion-collapse collapse show" data-bs-parent="#week2Accordion">
+                                <div class="accordion-body small">
+                                    <p class="mb-3">Let <strong>T1</strong> represent <code>members</code> (Left Table) and <strong>T2</strong> represent <code>committees</code> (Right Table):</p>
+                                    <div class="row g-3">
+                                        <!-- INNER JOIN SVG -->
+                                        <div class="col-md-6">
+                                            <div class="p-3 border rounded-3 bg-white h-100 text-center">
+                                                <span class="badge bg-success mb-2">Figure 1.1: INNER JOIN (T1 ∩ T2)</span>
+                                                <svg viewBox="0 0 260 120" class="w-100" style="max-height:115px;">
+                                                    <circle cx="95" cy="60" r="46" fill="#E2E8F0" stroke="#005A32" stroke-width="2"/>
+                                                    <circle cx="165" cy="60" r="46" fill="#E2E8F0" stroke="#005A32" stroke-width="2"/>
+                                                    <clipPath id="clipInner"><circle cx="95" cy="60" r="46"/></clipPath>
+                                                    <circle cx="165" cy="60" r="46" fill="#F4B400" clip-path="url(#clipInner)"/>
+                                                    <text x="68" y="64" font-size="12" font-weight="bold" fill="#1E293B">T1</text>
+                                                    <text x="182" y="64" font-size="12" font-weight="bold" fill="#1E293B">T2</text>
+                                                </svg>
+                                                <p class="mb-0 text-muted mt-1">Returns <strong>only matching rows</strong> present in both <code>members</code> and <code>committees</code>.</p>
+                                            </div>
+                                        </div>
+
+                                        <!-- LEFT JOIN SVG -->
+                                        <div class="col-md-6">
+                                            <div class="p-3 border rounded-3 bg-white h-100 text-center">
+                                                <span class="badge bg-success mb-2">Figure 1.2: LEFT JOIN (All T1 + Matching T2)</span>
+                                                <svg viewBox="0 0 260 120" class="w-100" style="max-height:115px;">
+                                                    <circle cx="165" cy="60" r="46" fill="#E2E8F0" stroke="#005A32" stroke-width="2"/>
+                                                    <circle cx="95" cy="60" r="46" fill="#0D7A47" fill-opacity="0.85" stroke="#003D22" stroke-width="2"/>
+                                                    <text x="65" y="64" font-size="12" font-weight="bold" fill="#FFFFFF">T1</text>
+                                                    <text x="182" y="64" font-size="12" font-weight="bold" fill="#1E293B">T2</text>
+                                                </svg>
+                                                <p class="mb-0 text-muted mt-1">Returns <strong>all rows from T1</strong> plus matched rows from T2 (unmatched T2 columns are <code>NULL</code>).</p>
+                                            </div>
+                                        </div>
+
+                                        <!-- LEFT ANTI-JOIN SVG -->
+                                        <div class="col-md-6">
+                                            <div class="p-3 border rounded-3 bg-white h-100 text-center">
+                                                <span class="badge bg-warning text-dark mb-2">Figure 1.3: LEFT JOIN Anti-Join (IS NULL)</span>
+                                                <svg viewBox="0 0 260 120" class="w-100" style="max-height:115px;">
+                                                    <circle cx="95" cy="60" r="46" fill="#F4B400" stroke="#003D22" stroke-width="2"/>
+                                                    <circle cx="165" cy="60" r="46" fill="#FFFFFF" stroke="#005A32" stroke-width="2"/>
+                                                    <text x="62" y="64" font-size="12" font-weight="bold" fill="#003D22">T1 \ T2</text>
+                                                    <text x="182" y="64" font-size="12" font-weight="bold" fill="#64748B">T2</text>
+                                                </svg>
+                                                <p class="mb-0 text-muted mt-1">Filters <code>WHERE c.committee_id IS NULL</code> to isolate members with <strong>no committee</strong>.</p>
+                                            </div>
+                                        </div>
+
+                                        <!-- RIGHT JOIN SVG -->
+                                        <div class="col-md-6">
+                                            <div class="p-3 border rounded-3 bg-white h-100 text-center">
+                                                <span class="badge bg-success mb-2">Figure 1.4: RIGHT JOIN (All T2 + Matching T1)</span>
+                                                <svg viewBox="0 0 260 120" class="w-100" style="max-height:115px;">
+                                                    <circle cx="95" cy="60" r="46" fill="#E2E8F0" stroke="#005A32" stroke-width="2"/>
+                                                    <circle cx="165" cy="60" r="46" fill="#0D7A47" fill-opacity="0.85" stroke="#003D22" stroke-width="2"/>
+                                                    <text x="68" y="64" font-size="12" font-weight="bold" fill="#1E293B">T1</text>
+                                                    <text x="178" y="64" font-size="12" font-weight="bold" fill="#FFFFFF">T2</text>
+                                                </svg>
+                                                <p class="mb-0 text-muted mt-1">Returns <strong>all rows from T2</strong> plus matched rows from T1 (unmatched T1 columns are <code>NULL</code>).</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- XAMPP IDE Step-by-Step Walkthrough -->
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#w2Xampp">
+                                    <i class="bi bi-terminal-fill me-2 text-success"></i>Lesson 3: XAMPP IDE Walkthrough (Control Panel, phpMyAdmin & MariaDB Shell)
+                                </button>
+                            </h2>
+                            <div id="w2Xampp" class="accordion-collapse collapse" data-bs-parent="#week2Accordion">
+                                <div class="accordion-body small">
+                                    <div class="xampp-window mb-3">
+                                        <div class="xampp-titlebar">
+                                            <span><i class="bi bi-hdd-rack-fill text-warning me-2"></i>XAMPP Control Panel v3.3.0 — Environment Setup</span>
+                                            <span class="badge bg-success">Apache: RUNNING (80) • MySQL: RUNNING (3306)</span>
+                                        </div>
+                                        <div class="p-3 bg-light">
+                                            <ol class="mb-0 ps-3 d-flex flex-column gap-1">
+                                                <li>Launch <strong>XAMPP Control Panel</strong> and click <strong>Start</strong> beside <code>Apache</code> and <code>MySQL</code>.</li>
+                                                <li>Open a browser and navigate to <code>http://localhost/phpmyadmin</code> (or click <strong>Admin</strong> beside MySQL).</li>
+                                                <li>Create database <code>lu_joins_lab</code>, open the <strong>SQL</strong> tab, and execute the setup script below.</li>
+                                            </ol>
+                                        </div>
+                                    </div>
+
+                                    ${renderSqlBlock('XAMPP phpMyAdmin Setup: members & committees Tables', `CREATE DATABASE IF NOT EXISTS lu_joins_lab;\nUSE lu_joins_lab;\n\nCREATE TABLE members (\n    member_id INT AUTO_INCREMENT PRIMARY KEY,\n    name VARCHAR(100) NOT NULL\n);\n\nCREATE TABLE committees (\n    committee_id INT AUTO_INCREMENT PRIMARY KEY,\n    name VARCHAR(100) NOT NULL\n);\n\nINSERT INTO members(name) VALUES ('John'), ('Jane'), ('Mary'), ('David'), ('Amelia');\nINSERT INTO committees(name) VALUES ('John'), ('Mary'), ('Amelia'), ('Joe');`)}
+
+                                    ${renderSqlBlock('INNER, LEFT, Anti-Join & RIGHT JOIN Queries in XAMPP', `-- 1. INNER JOIN (Matches: John, Mary, Amelia)\nSELECT m.member_id, m.name AS member, c.committee_id, c.name AS committee\nFROM members m\nINNER JOIN committees c USING(name);\n\n-- 2. LEFT JOIN (All 5 members; Jane & David show NULL committee)\nSELECT m.member_id, m.name AS member, c.committee_id, c.name AS committee\nFROM members m\nLEFT JOIN committees c USING(name);\n\n-- 3. LEFT JOIN Anti-Join (Only Jane & David)\nSELECT m.member_id, m.name AS member\nFROM members m\nLEFT JOIN committees c USING(name)\nWHERE c.committee_id IS NULL;\n\n-- 4. RIGHT JOIN (All 4 committees; Joe shows NULL member)\nSELECT m.member_id, m.name AS member, c.committee_id, c.name AS committee\nFROM members m\nRIGHT JOIN committees c USING(name);`)}
+
+                                    <h6 class="fw-bold text-success mt-3">Simulated phpMyAdmin Query Result (LEFT JOIN)</h6>
+                                    <div class="table-responsive-lu">
+                                        <table class="table table-sm table-bordered table-lu">
+                                            <thead>
+                                                <tr><th>member_id</th><th>member</th><th>committee_id</th><th>committee</th></tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr><td>1</td><td>John</td><td>1</td><td>John</td></tr>
+                                                <tr class="table-warning"><td>2</td><td>Jane</td><td><em>NULL</em></td><td><em>NULL</em></td></tr>
+                                                <tr><td>3</td><td>Mary</td><td>2</td><td>Mary</td></tr>
+                                                <tr class="table-warning"><td>4</td><td>David</td><td><em>NULL</em></td><td><em>NULL</em></td></tr>
+                                                <tr><td>5</td><td>Amelia</td><td>3</td><td>Amelia</td></tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+
+                                    ${renderSqlBlock('XAMPP MariaDB / MySQL Shell CLI Execution', `# Click "Shell" in XAMPP Control Panel, then run:\nmysql -u root -p\nUSE classicmodels;\n\n# Join products & productlines + Aggregate orders & orderdetails\nSELECT o.orderNumber, o.status, SUM(od.quantityOrdered * od.priceEach) AS total_sales\nFROM orders o\nINNER JOIN orderdetails od USING (orderNumber)\nGROUP BY o.orderNumber, o.status\nLIMIT 5;`)}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Assessment Task -->
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#w2Task">
+                                    <i class="bi bi-pencil-square me-2 text-success"></i>Lesson 4: Module 1 Assessment Task (classicmodels Database)
+                                </button>
+                            </h2>
+                            <div id="w2Task" class="accordion-collapse collapse" data-bs-parent="#week2Accordion">
+                                <div class="accordion-body small">
+                                    <p class="fw-semibold">Using the <code>classicmodels</code> sample database in XAMPP phpMyAdmin, write SQL queries for the following 5 requirements:</p>
+                                    <ol class="d-flex flex-column gap-2 mb-0">
+                                        <li>Display <code>orderNumber</code>, <code>orderDate</code>, <code>customerName</code>, and <code>status</code> for all orders using <code>INNER JOIN</code> between <code>orders</code> and <code>customers</code>.</li>
+                                        <li>List all customers (<code>customerNumber</code>, <code>customerName</code>) who have <strong>never placed an order</strong> using <code>LEFT JOIN</code> and <code>IS NULL</code>.</li>
+                                        <li>Display each <code>productCode</code>, <code>productName</code>, and its <code>textDescription</code> from <code>products</code> and <code>productlines</code>.</li>
+                                        <li>Compute the total ordered quantity and total revenue per product line using <code>INNER JOIN</code>, <code>GROUP BY</code>, and <code>SUM()</code>.</li>
+                                        <li>Using <code>RIGHT JOIN</code> on <code>employees</code> and <code>customers</code> (<code>salesRepEmployeeNumber = employeeNumber</code>), list all sales representatives and their assigned customers.</li>
+                                    </ol>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            3: {
+                term: "PRELIM TERM • MODULE 2 (LESSONS 1–6)",
+                title: "Week 3: Database Normalization (1NF–BCNF) & Animated Visualizer",
+                html: `
+                    <!-- Interactive Animated Normalization Step-by-Step Visualizer -->
+                    <div class="p-3 p-md-4 rounded-4 mb-4" style="background: linear-gradient(180deg, #EBF5F0 0%, #FFFFFF 100%); border: 2px solid var(--lu-green-primary);">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                            <div>
+                                <span class="badge bg-success mb-1">INTERACTIVE MODULE 2 LAB</span>
+                                <h5 class="fw-bold mb-0" style="color: var(--lu-green-dark);">
+                                    <i class="bi bi-magic me-2 text-warning"></i>Animated Database Normalization Visualizer
+                                </h5>
+                            </div>
+                            <div class="d-flex flex-wrap gap-2">
+                                <button type="button" id="normExBtnA" class="btn btn-sm btn-lu-primary rounded-pill px-3" onclick="setNormExample('A')">Example A (Textbook)</button>
+                                <button type="button" id="normExBtnB" class="btn btn-sm btn-outline-success rounded-pill px-3" onclick="setNormExample('B')">Example B (Orders)</button>
+                            </div>
+                        </div>
+
+                        <!-- Stage Pills & Playback Controls -->
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 pb-2 border-bottom">
+                            <div class="d-flex flex-wrap gap-1">
+                                <button type="button" id="normStagePill-0" class="btn btn-sm btn-lu-primary fw-bold rounded-pill px-3" onclick="setNormStage(0)">0. UNF</button>
+                                <button type="button" id="normStagePill-1" class="btn btn-sm btn-outline-secondary rounded-pill px-3" onclick="setNormStage(1)">1. 1NF</button>
+                                <button type="button" id="normStagePill-2" class="btn btn-sm btn-outline-secondary rounded-pill px-3" onclick="setNormStage(2)">2. 2NF</button>
+                                <button type="button" id="normStagePill-3" class="btn btn-sm btn-outline-secondary rounded-pill px-3" onclick="setNormStage(3)">3. 3NF</button>
+                                <button type="button" id="normStagePill-4" class="btn btn-sm btn-outline-secondary rounded-pill px-3" onclick="setNormStage(4)">4. BCNF</button>
+                            </div>
+                            <div class="d-flex flex-wrap gap-1">
+                                <button type="button" class="btn btn-sm btn-outline-dark rounded-pill px-3" onclick="stepNormStage(-1)"><i class="bi bi-chevron-left"></i> Prev</button>
+                                <button type="button" class="btn btn-sm btn-outline-dark rounded-pill px-3" onclick="stepNormStage(1)">Next <i class="bi bi-chevron-right"></i></button>
+                                <button type="button" id="normAutoBtn" class="btn btn-sm btn-lu-gold rounded-pill px-3" onclick="toggleNormAutoPlay()"><i class="bi bi-play-fill me-1"></i>Auto-Play Animation</button>
+                            </div>
+                        </div>
+
+                        <!-- Dynamic Animated Table Stage Container -->
+                        <div id="normVisualizerStageArea"></div>
+
+                        <!-- Interactive Anomaly Test Button -->
+                        <div class="mt-3 pt-2 border-top d-flex flex-wrap justify-content-between align-items-center gap-2">
+                            <small class="text-muted"><i class="bi bi-info-circle me-1"></i>Click to simulate updating supplier phone <code>CALL-MI</code> across unnormalized vs. 3NF schemas:</small>
+                            <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3 fw-semibold" onclick="triggerAnomalyComparison()">
+                                <i class="bi bi-bug-fill me-1"></i>Test Anomaly Prevention (CALL-MI)
+                            </button>
+                        </div>
+                        <div id="anomalyComparisonResult"></div>
+                    </div>
+
+                    <!-- Module 2 Lessons 1-6 Accordion -->
+                    <div class="accordion" id="week3Accordion">
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#w3L1">
+                                    Lessons 1–3: Data Anomalies, Functional Dependencies & Armstrong's Axioms
+                                </button>
+                            </h2>
+                            <div id="w3L1" class="accordion-collapse collapse show" data-bs-parent="#week3Accordion">
+                                <div class="accordion-body small">
+                                    <ul class="mb-3 d-flex flex-column gap-1">
+                                        <li><strong>Insertion Anomaly:</strong> Inability to record a new supplier or department until a product or employee is assigned.</li>
+                                        <li><strong>Deletion Anomaly:</strong> Deleting the sole purchase order line (<code>PO_LINE</code>) unintentionally erases the supplier's master contact info.</li>
+                                        <li><strong>Update Anomaly:</strong> Changing a supplier's address/phone in <code>SUPPLIES</code> requires updating every matching row, risking inconsistent data.</li>
+                                        <li><strong>Functional Dependency (X → Y):</strong> Attribute set <code>X</code> (determinant) uniquely determines <code>Y</code>. <strong>Prime Attributes</strong> belong to at least one candidate key; <strong>Non-Prime Attributes</strong> do not.</li>
+                                        <li><strong>Armstrong's Inference Axioms:</strong> <em>Reflexivity</em> (if Y ⊆ X, then X → Y), <em>Augmentation</em> (if X → Y, then XZ → YZ), and <em>Transitivity</em> (if X → Y and Y → Z, then X → Z).</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#w3L2">
+                                    Lessons 4–6: Normal Forms (1NF, 2NF, 3NF & BCNF)
+                                </button>
+                            </h2>
+                            <div id="w3L2" class="accordion-collapse collapse" data-bs-parent="#week3Accordion">
+                                <div class="accordion-body small">
+                                    <ul class="mb-0 d-flex flex-column gap-2">
+                                        <li><strong>First Normal Form (1NF):</strong> (1) Single-valued atomic cells, (2) consistent attribute domain per column, (3) unique column names, (4) order of rows/columns is insignificant. Decomposes composite, multi-valued, and nested relations.</li>
+                                        <li><strong>Second Normal Form (2NF):</strong> Must be in 1NF and every non-prime attribute is <strong>fully functionally dependent</strong> on the entire primary key (no partial dependencies on a subset of a composite key).</li>
+                                        <li><strong>Third Normal Form (3NF):</strong> Must be in 2NF and contain <strong>no transitive dependencies</strong> (no non-prime attribute determines another non-prime attribute).</li>
+                                        <li><strong>Boyce-Codd Normal Form (BCNF):</strong> Stronger than 3NF; for every non-trivial functional dependency <code>X → Y</code>, <code>X</code> must be a <strong>superkey</strong>.</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#w3Task">
+                                    Module 2 Assessment Task: Table 1 (10-Row Dataset) Normalization
+                                </button>
+                            </h2>
+                            <div id="w3Task" class="accordion-collapse collapse" data-bs-parent="#week3Accordion">
+                                <div class="accordion-body small">
+                                    <p class="mb-2">Normalize the 10-row <strong>Table 1</strong> dataset below into <strong>1NF, 2NF, and 3NF</strong>, clearly labeling Primary Keys (PK) and Foreign Keys (FK):</p>
+                                    <div class="table-responsive-lu">
+                                        <table class="table table-sm table-bordered table-lu">
+                                            <thead>
+                                                <tr><th>OrderID</th><th>OrderDate</th><th>CustID</th><th>CustName</th><th>CustCity</th><th>ProdID</th><th>ProdName</th><th>Qty</th><th>SuppID</th><th>SuppName</th></tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr><td>101</td><td>2026-01-10</td><td>C01</td><td>Ana Cruz</td><td>Santa Cruz</td><td>P10</td><td>Laptop</td><td>1</td><td>S01</td><td>TechDistro</td></tr>
+                                                <tr><td>101</td><td>2026-01-10</td><td>C01</td><td>Ana Cruz</td><td>Santa Cruz</td><td>P11</td><td>Mouse</td><td>2</td><td>S02</td><td>PeriHub</td></tr>
+                                                <tr><td>102</td><td>2026-01-11</td><td>C02</td><td>Ben Lim</td><td>Calamba</td><td>P10</td><td>Laptop</td><td>1</td><td>S01</td><td>TechDistro</td></tr>
+                                                <tr><td>103</td><td>2026-01-12</td><td>C03</td><td>Cara Dy</td><td>Los Banos</td><td>P12</td><td>Monitor</td><td>2</td><td>S01</td><td>TechDistro</td></tr>
+                                                <tr><td>104</td><td>2026-01-13</td><td>C01</td><td>Ana Cruz</td><td>Santa Cruz</td><td>P13</td><td>Keyboard</td><td>1</td><td>S02</td><td>PeriHub</td></tr>
+                                                <tr><td>105</td><td>2026-01-14</td><td>C04</td><td>Dan Go</td><td>San Pablo</td><td>P11</td><td>Mouse</td><td>3</td><td>S02</td><td>PeriHub</td></tr>
+                                                <tr><td>106</td><td>2026-01-15</td><td>C05</td><td>Eva Sy</td><td>Cabuyao</td><td>P14</td><td>Webcam</td><td>1</td><td>S03</td><td>OpticPro</td></tr>
+                                                <tr><td>107</td><td>2026-01-16</td><td>C02</td><td>Ben Lim</td><td>Calamba</td><td>P12</td><td>Monitor</td><td>1</td><td>S01</td><td>TechDistro</td></tr>
+                                                <tr><td>108</td><td>2026-01-17</td><td>C06</td><td>Faye Tan</td><td>Binan</td><td>P15</td><td>Headset</td><td>2</td><td>S03</td><td>OpticPro</td></tr>
+                                                <tr><td>109</td><td>2026-01-18</td><td>C03</td><td>Cara Dy</td><td>Los Banos</td><td>P14</td><td>Webcam</td><td>1</td><td>S03</td><td>OpticPro</td></tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            4: {
+                term: "PRELIM TERM • MODULE 3 (LESSONS 1–4)",
+                title: "Week 4: Transactions & Concurrency Control",
+                html: `
+                    <div class="accordion" id="week4Accordion">
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#w4L1">
+                                    Lesson 1: ACID Properties, Transaction States & Concurrency Anomalies
+                                </button>
+                            </h2>
+                            <div id="w4L1" class="accordion-collapse collapse show" data-bs-parent="#week4Accordion">
+                                <div class="accordion-body small">
+                                    <ul class="mb-3 d-flex flex-column gap-1">
+                                        <li><strong>ACID Properties:</strong> <em>Atomicity</em> (all-or-nothing), <em>Consistency</em> (valid state transitions), <em>Isolation</em> (concurrent independence), and <em>Durability</em> (committed changes survive crashes).</li>
+                                        <li><strong>Transaction States:</strong> Active → Partially Committed → Committed (or Failed → Aborted/Rolled Back).</li>
+                                        <li><strong>Cascading Rollback:</strong> When failure of Transaction T1 forces dependent transactions (T2, T3) that read T1's uncommitted data to abort.</li>
+                                        <li><strong>Three Classic Concurrency Problems:</strong> (1) <em>Lost Update</em> (T2 overwrites T1's update), (2) <em>Uncommitted Dependency / Dirty Read</em> (reading uncommitted writes that later rollback), and (3) <em>Inconsistent Analysis / Non-Repeatable Read</em> (aggregate summary reads changing values mid-transaction).</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#w4L2">
+                                    Lessons 2–4: Locking Granularity, 2PL, Tree/Validation Protocols & Deadlocks
+                                </button>
+                            </h2>
+                            <div id="w4L2" class="accordion-collapse collapse" data-bs-parent="#week4Accordion">
+                                <div class="accordion-body small">
+                                    <p><strong>Locking Granularity:</strong> Database → Table → Page/Block → Row/Tuple → Field/Attribute.</p>
+                                    <div class="table-responsive-lu">
+                                        <table class="table table-sm table-bordered table-lu">
+                                            <thead><tr><th>Lock Compatibility Matrix</th><th>Shared (S-Lock)</th><th>Exclusive (X-Lock)</th></tr></thead>
+                                            <tbody>
+                                                <tr><td class="fw-bold">Shared (S-Lock)</td><td class="table-success">Compatible (Yes)</td><td class="table-danger">Conflict (No)</td></tr>
+                                                <tr><td class="fw-bold">Exclusive (X-Lock)</td><td class="table-danger">Conflict (No)</td><td class="table-danger">Conflict (No)</td></tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    <ul class="mb-0 d-flex flex-column gap-1">
+                                        <li><strong>Two-Phase Locking (2PL):</strong> <em>Growing Phase</em> (acquires locks, releases none) and <em>Shrinking Phase</em> (releases locks, acquires none). Variants: <strong>Basic 2PL</strong>, <strong>Strict 2PL</strong> (holds X-locks until commit), and <strong>Rigorous 2PL</strong> (holds all S & X locks until commit).</li>
+                                        <li><strong>Lock Conversion:</strong> Upgrading S → X in Growing Phase; downgrading X → S in Shrinking Phase.</li>
+                                        <li><strong>Graph-Based (Tree) & Validation Protocols:</strong> Tree protocol enforces partial ordering on data items; Validation-based (optimistic) concurrency uses Read, Validation, and Write phases.</li>
+                                        <li><strong>Deadlocks:</strong> Four Coffman conditions (Mutual Exclusion, Hold & Wait, No Preemption, Circular Wait). Prevention via timestamps: <strong>Wait-Die</strong> (non-preemptive; older waits, younger dies) and <strong>Wound-Wait</strong> (preemptive; older wounds younger, younger waits). Detection via <strong>Wait-for Graph</strong> cycles.</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#w4Task">
+                                    Module 3 Assessment Task (15 Fill-in-the-Blanks + 10 Multiple Choice)
+                                </button>
+                            </h2>
+                            <div id="w4Task" class="accordion-collapse collapse" data-bs-parent="#week4Accordion">
+                                <div class="accordion-body small">
+                                    <p class="fw-semibold mb-2">Part I: Fill-in-the-Blanks (15 Items)</p>
+                                    <ol class="mb-3">
+                                        <li>The ________ property ensures that a transaction is treated as an indivisible unit of work.</li>
+                                        <li>The ________ property guarantees that once a transaction commits, its effects persist even after a system crash.</li>
+                                        <li>Reading uncommitted data from another active transaction is called a ________ read (uncommitted dependency).</li>
+                                        <li>When two transactions read the same balance and both update it based on the old value, a ________ update occurs.</li>
+                                        <li>A ________ lock allows multiple concurrent transactions to read an item simultaneously.</li>
+                                        <li>An ________ lock prevents any other transaction from reading or writing the locked item.</li>
+                                        <li>In Two-Phase Locking, locks are acquired during the ________ phase.</li>
+                                        <li>In Two-Phase Locking, locks are released during the ________ phase.</li>
+                                        <li>________ 2PL holds all exclusive locks until the transaction commits or aborts.</li>
+                                        <li>________ 2PL holds both shared and exclusive locks until commit.</li>
+                                        <li>A ________ rollback occurs when one aborted transaction forces dependent transactions to abort.</li>
+                                        <li>In the ________ deadlock prevention scheme, an older transaction waits for a younger one, while a younger transaction aborts ("dies").</li>
+                                        <li>In the ________ deadlock prevention scheme, an older transaction preempts ("wounds") a younger transaction.</li>
+                                        <li>Deadlock detection uses a directed ________ graph to check for cycles.</li>
+                                        <li>Optimistic concurrency control executes transactions in Read, ________, and Write phases.</li>
+                                    </ol>
+                                    <p class="fw-semibold mb-1">Part II: Multiple Choice Review (10 Items)</p>
+                                    <p class="mb-0 text-muted">Covers SQL <code>START TRANSACTION</code>, <code>COMMIT</code>, <code>ROLLBACK</code>, <code>SAVEPOINT</code>, lock compatibility, isolation levels (<code>READ UNCOMMITTED</code>, <code>READ COMMITTED</code>, <code>REPEATABLE READ</code>, <code>SERIALIZABLE</code>), and cycle resolution in Wait-for Graphs.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            5: {
+                term: "PRELIM TERM • MODULE 4 (LESSONS 1–5)",
+                title: "Week 5: MySQL Views, Algorithms & Security",
+                html: `
+                    <div class="accordion" id="week5Accordion">
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#w5L1">
+                                    Lessons 1–3: CREATE/ALTER/DROP VIEW, Sakila Examples, DEFINER/INVOKER & Algorithms
+                                </button>
+                            </h2>
+                            <div id="w5L1" class="accordion-collapse collapse show" data-bs-parent="#week5Accordion">
+                                <div class="accordion-body small">
+                                    <p>A <strong>MySQL View</strong> is a virtual table defined by a stored <code>SELECT</code> query. Views simplify complex joins, encapsulate business logic, and restrict column/row exposure.</p>
+                                    ${renderSqlBlock('MySQL Views Syntax & Sakila Database Examples', `-- Creating a View in Sakila\nCREATE OR REPLACE\nALGORITHM = MERGE\nDEFINER = 'root'@'localhost'\nSQL SECURITY DEFINER\nVIEW customer_rental_summary AS\nSELECT c.customer_id, CONCAT(c.first_name, ' ', c.last_name) AS customer_name,\n       COUNT(r.rental_id) AS total_rentals\nFROM sakila.customer c\nINNER JOIN sakila.rental r USING (customer_id)\nGROUP BY c.customer_id;\n\n-- Inspecting & Dropping Views\nSHOW FULL TABLES WHERE Table_type = 'VIEW';\nSHOW CREATE VIEW customer_rental_summary;\nDROP VIEW IF EXISTS customer_rental_summary;`)}
+                                    <ul class="mb-0 d-flex flex-column gap-1">
+                                        <li><strong>View Definition Limitations:</strong> Cannot reference system/user variables (<code>@var</code>), cannot contain subqueries in the <code>FROM</code> clause (prior to MySQL 5.7.7), and cannot reference temporary tables.</li>
+                                        <li><strong>SQL SECURITY:</strong> <code>DEFINER</code> executes using the view creator's privileges; <code>INVOKER</code> executes using the calling user's privileges.</li>
+                                        <li><strong>Algorithms:</strong> <code>MERGE</code> (merges view query with outer query), <code>TEMPTABLE</code> (materializes results into a temporary table), and <code>UNDEFINED</code> (MySQL chooses automatically).</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#w5L2">
+                                    Lessons 4–5: Updatability, WITH CHECK OPTION & Shared address_id Logical Error Case
+                                </button>
+                            </h2>
+                            <div id="w5L2" class="accordion-collapse collapse" data-bs-parent="#week5Accordion">
+                                <div class="accordion-body small">
+                                    <p><strong>View Updatability Rules:</strong> A view is NOT updatable if it contains aggregate functions (<code>SUM</code>, <code>COUNT</code>), <code>DISTINCT</code>, <code>GROUP BY</code>, <code>HAVING</code>, <code>UNION</code>, or outer joins on the non-preserved side.</p>
+                                    <p><strong>WITH CHECK OPTION:</strong> Prevents <code>INSERT</code> or <code>UPDATE</code> through a view if the modified row would no longer satisfy the view's <code>WHERE</code> clause (<code>LOCAL</code> checks only the current view; <code>CASCADED</code> checks all underlying views).</p>
+                                    <div class="alert alert-danger small mb-2">
+                                        <strong>Case Study — Shared <code>address_id</code> Logical Error (Mike Hillyer & Rachel Cosloy):</strong><br>
+                                        In the <code>sakila</code> database, staff member <strong>Mike Hillyer</strong> and customer <strong>Rachel Cosloy</strong> share the same <code>address_id</code> record in the <code>address</code> table. Updating Mike's street address through a joined view unintentionally alters Rachel's address as well!
+                                    </div>
+                                    <p class="mb-0"><strong>Replication Note:</strong> Statement-based replication with non-deterministic functions inside views can cause master-slave drift; row-based replication is recommended.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#w5Task">
+                                    Module 4 Assessment Task (Page 98 — Sakila Views Lab)
+                                </button>
+                            </h2>
+                            <div id="w5Task" class="accordion-collapse collapse" data-bs-parent="#week5Accordion">
+                                <div class="accordion-body small">
+                                    <ol class="mb-0 d-flex flex-column gap-2">
+                                        <li>Create an updatable view <code>active_customers_view</code> from <code>sakila.customer</code> filtered by <code>active = 1</code> with <code>WITH CASCADED CHECK OPTION</code>.</li>
+                                        <li>Test inserting/updating an inactive record (<code>active = 0</code>) through <code>active_customers_view</code> and document the MySQL error code returned.</li>
+                                        <li>Create a reporting view <code>film_category_revenue</code> joining <code>category</code>, <code>film_category</code>, <code>inventory</code>, <code>rental</code>, and <code>payment</code>, and verify why <code>ALGORITHM = TEMPTABLE</code> is used.</li>
+                                    </ol>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            6: {
+                term: "",
+                title: "",
+                html: "",
+                isBlank: true
+            },
+            7: {
+                term: "MIDTERM PERIOD • OBTLP MODULE 5",
+                title: "Week 7: MySQL Stored Procedures",
+                html: `
+                    <p class="small">Stored procedures are precompiled SQL routines stored inside the MySQL data dictionary, reducing network round-trips and centralizing business rules.</p>
+                    ${renderSqlBlock('Creating and Invoking a Stored Procedure', `DELIMITER //\n\nCREATE PROCEDURE GetCustomersByCountry(IN p_country VARCHAR(50))\nBEGIN\n    SELECT customerNumber, customerName, city, creditLimit\n    FROM classicmodels.customers\n    WHERE country = p_country\n    ORDER BY creditLimit DESC;\nEND //\n\nDELIMITER ;\n\n-- Execute the Stored Procedure\nCALL GetCustomersByCountry('Philippines');\nSHOW PROCEDURE STATUS WHERE Db = 'classicmodels';`)}
+                `
+            },
+            8: {
+                term: "MIDTERM PERIOD • OBTLP MODULE 6",
+                title: "Week 8: Local Variables & Routine Parameters (IN, OUT, INOUT)",
+                html: `
+                    <p class="small">MySQL routines support local variables declared via <code>DECLARE</code> and three parameter passing modes: <code>IN</code> (read-only input), <code>OUT</code> (returns value to caller), and <code>INOUT</code> (bi-directional).</p>
+                    ${renderSqlBlock('IN, OUT, and INOUT Parameters Example', `DELIMITER //\n\nCREATE PROCEDURE CountOrdersByStatus(\n    IN p_status VARCHAR(25),\n    OUT p_total INT\n)\nBEGIN\n    DECLARE v_count INT DEFAULT 0;\n    SELECT COUNT(*) INTO v_count\n    FROM classicmodels.orders\n    WHERE status = p_status;\n    SET p_total = v_count;\nEND //\n\nDELIMITER ;\n\nCALL CountOrdersByStatus('Shipped', @shipped_total);\nSELECT @shipped_total AS TotalShippedOrders;`)}
+                `
+            },
+            9: {
+                term: "MIDTERM PERIOD • OBTLP MODULE 7",
+                title: "Week 9: Stored Functions & Compound Flow-Control Statements",
+                html: `
+                    <p class="small">Unlike procedures, <strong>Stored Functions</strong> return a single scalar value and can be embedded directly inside <code>SELECT</code> queries alongside <code>IF</code>, <code>CASE</code>, <code>WHILE</code>, <code>REPEAT</code>, and <code>LOOP</code> constructs.</p>
+                    ${renderSqlBlock('Deterministic Stored Function with IF-ELSEIF Logic', `DELIMITER //\n\nCREATE FUNCTION CustomerTier(p_credit DECIMAL(10,2))\nRETURNS VARCHAR(20)\nDETERMINISTIC\nBEGIN\n    DECLARE v_tier VARCHAR(20);\n    IF p_credit > 100000 THEN\n        SET v_tier = 'PLATINUM';\n    ELSEIF p_credit >= 50000 THEN\n        SET v_tier = 'GOLD';\n    ELSE\n        SET v_tier = 'SILVER';\n    END IF;\n    RETURN v_tier;\nEND //\n\nDELIMITER ;\n\nSELECT customerName, creditLimit, CustomerTier(creditLimit) AS tier\nFROM classicmodels.customers LIMIT 10;`)}
+                `
+            },
+            10: {
+                term: "MIDTERM PERIOD • OBTLP MODULE 8",
+                title: "Week 10: Database Triggers & Scheduled Events",
+                html: `
+                    <p class="small"><strong>Triggers</strong> execute automatically <code>BEFORE</code> or <code>AFTER</code> <code>INSERT</code>, <code>UPDATE</code>, or <code>DELETE</code> events using <code>OLD</code> and <code>NEW</code> row aliases. <strong>Events</strong> run scheduled SQL tasks at specified intervals.</p>
+                    ${renderSqlBlock('Audit Trail Trigger & Scheduled Cleanup Event', `DELIMITER //\n\nCREATE TRIGGER after_credit_update\nAFTER UPDATE ON classicmodels.customers\nFOR EACH ROW\nBEGIN\n    IF OLD.creditLimit <> NEW.creditLimit THEN\n        INSERT INTO credit_audit(customerNumber, old_limit, new_limit, changed_at)\n        VALUES (NEW.customerNumber, OLD.creditLimit, NEW.creditLimit, NOW());\n    END IF;\nEND //\n\nDELIMITER ;\n\n-- Enable Event Scheduler & Schedule Daily Maintenance\nSET GLOBAL event_scheduler = ON;\nCREATE EVENT purge_old_audit_logs\nON SCHEDULE EVERY 1 DAY\nDO DELETE FROM credit_audit WHERE changed_at < NOW() - INTERVAL 90 DAY;`)}
+                `
+            },
+            11: {
+                term: "MIDTERM PERIOD • OBTLP MODULE 9",
+                title: "Week 11: MySQL Cursors & Row-by-Row Iteration",
+                html: `
+                    <p class="small"><strong>Cursors</strong> allow procedural row-by-row traversal of a result set inside stored routines using <code>DECLARE CURSOR</code>, <code>DECLARE CONTINUE HANDLER FOR NOT FOUND</code>, <code>OPEN</code>, <code>FETCH</code>, and <code>CLOSE</code>.</p>
+                    ${renderSqlBlock('Cursor Iteration Pattern in MySQL', `DELIMITER //\n\nCREATE PROCEDURE BuildEmailList(INOUT p_email_list TEXT)\nBEGIN\n    DECLARE v_finished INT DEFAULT 0;\n    DECLARE v_email VARCHAR(100) DEFAULT '';\n    DECLARE cur_emp CURSOR FOR SELECT email FROM classicmodels.employees;\n    DECLARE CONTINUE HANDLER FOR NOT FOUND SET v_finished = 1;\n\n    OPEN cur_emp;\n    get_email: LOOP\n        FETCH cur_emp INTO v_email;\n        IF v_finished = 1 THEN LEAVE get_email; END IF;\n        SET p_email_list = CONCAT(v_email, '; ', p_email_list);\n    END LOOP get_email;\n    CLOSE cur_emp;\nEND //\n\nDELIMITER ;`)}
+                `
+            },
+            12: {
+                term: "",
+                title: "",
+                html: "",
+                isBlank: true
+            },
+            13: {
+                term: "FINALS PERIOD • OBTLP MODULE 10",
+                title: "Week 13: MySQL Indexing Fundamentals & B-Tree Optimization",
+                html: `
+                    <p class="small">Indexes accelerate data retrieval from <em>O(n)</em> full table scans to <em>O(log n)</em> B-Tree lookups. Always verify index usage with <code>EXPLAIN</code> and respect the <strong>leftmost prefix rule</strong> in composite indexes.</p>
+                    ${renderSqlBlock('Creating & Analyzing B-Tree and Composite Indexes', `-- Single-Column & Composite Index Creation\nCREATE INDEX idx_customer_country ON classicmodels.customers(country);\nCREATE INDEX idx_order_status_date ON classicmodels.orders(status, orderDate);\n\n-- Inspect Query Execution Plan\nEXPLAIN SELECT orderNumber, orderDate\nFROM classicmodels.orders\nWHERE status = 'Shipped' AND orderDate >= '2005-01-01';\n\nSHOW INDEX FROM classicmodels.orders;`)}
+                `
+            },
+            14: {
+                term: "FINALS PERIOD • OBTLP MODULE 11",
+                title: "Week 14: MySQL Full-Text Search (MATCH ... AGAINST)",
+                html: `
+                    <p class="small"><code>FULLTEXT</code> indexes support relevance-ranked natural language searches and boolean operator queries across <code>CHAR</code>, <code>VARCHAR</code>, and <code>TEXT</code> columns.</p>
+                    ${renderSqlBlock('Full-Text Search in Natural Language & Boolean Modes', `-- Add FULLTEXT index on productDescription\nALTER TABLE classicmodels.products\nADD FULLTEXT idx_prod_desc (productName, productDescription);\n\n-- 1. Natural Language Mode (Ranked by Relevance Score)\nSELECT productCode, productName,\n       MATCH(productName, productDescription) AGAINST ('Classic Ferrari sports car') AS relevance\nFROM classicmodels.products\nWHERE MATCH(productName, productDescription) AGAINST ('Classic Ferrari sports car');\n\n-- 2. Boolean Mode (+required, -excluded)\nSELECT productCode, productName\nFROM classicmodels.products\nWHERE MATCH(productName, productDescription)\n      AGAINST ('+Ferrari -truck' IN BOOLEAN MODE);`)}
+                `
+            },
+            15: {
+                term: "FINALS PERIOD • OBTLP MODULE 12",
+                title: "Week 15: MySQL User Administration & Account Lifecycle",
+                html: `
+                    <p class="small">Database administrators manage user identities using <code>'username'@'host'</code> pairs, password expiration policies, and account locking controls.</p>
+                    ${renderSqlBlock('User Creation, Password Policy & Account Locking', `-- Create scoped database user accounts\nCREATE USER 'ccs_student'@'localhost' IDENTIFIED BY 'LuCs2206!Secure';\nCREATE USER 'report_viewer'@'192.168.1.%' IDENTIFIED BY 'ReadOnly#2026'\n    PASSWORD EXPIRE INTERVAL 90 DAY;\n\n-- Lock / Unlock & Rename / Drop Users\nALTER USER 'ccs_student'@'localhost' ACCOUNT LOCK;\nALTER USER 'ccs_student'@'localhost' ACCOUNT UNLOCK;\nSELECT user, host, account_locked FROM mysql.user;\nDROP USER IF EXISTS 'report_viewer'@'192.168.1.%';`)}
+                `
+            },
+            16: {
+                term: "FINALS PERIOD • OBTLP MODULE 13",
+                title: "Week 16: Access Control (GRANT, REVOKE & Roles)",
+                html: `
+                    <p class="small">Enforce the <strong>Principle of Least Privilege</strong> across Global, Database, Table, Column, and Routine privilege levels using <code>GRANT</code>, <code>REVOKE</code>, and MySQL 8 Roles.</p>
+                    ${renderSqlBlock('Role-Based Privilege Management (GRANT & REVOKE)', `-- Create Role & Assign Granular Privileges\nCREATE ROLE 'lab_developer';\nGRANT SELECT, INSERT, UPDATE, EXECUTE ON classicmodels.* TO 'lab_developer';\n\n-- Assign Role to Student Account\nGRANT 'lab_developer' TO 'ccs_student'@'localhost';\nSET DEFAULT ROLE ALL TO 'ccs_student'@'localhost';\n\n-- Inspect & Revoke Privileges\nSHOW GRANTS FOR 'ccs_student'@'localhost';\nREVOKE INSERT, UPDATE ON classicmodels.* FROM 'lab_developer';`)}
+                `
+            },
+            17: {
+                term: "FINALS PERIOD • OBTLP MODULE 14",
+                title: "Week 17: Database Maintenance, Backup & Security Summary",
+                html: `
+                    <p class="small">Routine database maintenance includes logical backups via <code>mysqldump</code>, table optimization (<code>ANALYZE TABLE</code>, <code>OPTIMIZE TABLE</code>), binary log point-in-time recovery, and security hardening.</p>
+                    ${renderSqlBlock('mysqldump Backup, Restoration & Table Maintenance', `# Logical Backup via XAMPP Shell\nmysqldump -u root -p --routines --triggers --events classicmodels > classicmodels_backup.sql\n\n# Restore Database from Backup\nmysql -u root -p classicmodels < classicmodels_backup.sql\n\n# MySQL Table Statistics & Defragmentation\nANALYZE TABLE classicmodels.orders, classicmodels.orderdetails;\nOPTIMIZE TABLE classicmodels.orders;`)}
+                `
+            },
+            18: {
+                term: "",
+                title: "",
+                html: "",
+                isBlank: true
+            }
+        };
+
+        // Reliable Modal Show / Hide (Bootstrap 5 + Vanilla JS Fallback)
+        function showBootstrapModal(modalId) {
+            const el = document.getElementById(modalId);
+            if (!el) return;
+            if (window.bootstrap && window.bootstrap.Modal) {
+                const instance = window.bootstrap.Modal.getOrCreateInstance(el);
+                instance.show();
+            } else {
+                el.classList.add('show');
+                el.style.display = 'block';
+                el.removeAttribute('aria-hidden');
+                document.body.classList.add('modal-open');
+            }
+        }
+
+        function hideBootstrapModal(modalId) {
+            const el = document.getElementById(modalId);
+            if (!el) return;
+            if (window.bootstrap && window.bootstrap.Modal) {
+                const instance = window.bootstrap.Modal.getOrCreateInstance(el);
+                instance.hide();
+            } else {
+                el.classList.remove('show');
+                el.style.display = 'none';
+                el.setAttribute('aria-hidden', 'true');
+                document.body.classList.remove('modal-open');
+            }
+        }
+
+        function openSyllabusModal() {
+            showBootstrapModal('syllabusInfoModal');
+        }
+
+        function closeSyllabusModal() {
+            hideBootstrapModal('syllabusInfoModal');
+        }
+
+        function openWeekModal(weekNum) {
+            stopNormAutoPlay();
+            currentActiveWeek = weekNum;
+            const weekObj = courseWeeks[weekNum];
+
+            const badgeEl = document.getElementById('modalTermBadge');
+            const titleEl = document.getElementById('weekDetailModalLabel');
+            const bodyEl = document.getElementById('weekModalBody');
+
+            if (!weekObj || weekObj.isBlank) {
+                // Completely blank modal body for Weeks 6, 12, and 18
+                badgeEl.textContent = `WEEK ${weekNum}`;
+                badgeEl.className = 'badge bg-secondary text-white fw-bold mb-1';
+                titleEl.innerHTML = '&nbsp;';
+                bodyEl.innerHTML = '';
+            } else {
+                badgeEl.textContent = weekObj.term;
+                badgeEl.className = 'badge bg-warning text-dark fw-bold mb-1';
+                titleEl.textContent = weekObj.title;
+                bodyEl.innerHTML = weekObj.html;
+
+                if (weekNum === 3) {
+                    normExampleKey = 'A';
+                    normCurrentStage = 0;
+                    renderNormalizationVisualizer();
+                }
+            }
+
+            // Update Previous / Next button states
+            const prevBtn = document.getElementById('prevWeekBtn');
+            const nextBtn = document.getElementById('nextWeekBtn');
+            if (prevBtn) prevBtn.disabled = (weekNum <= 1);
+            if (nextBtn) nextBtn.disabled = (weekNum >= 18);
+
+            showBootstrapModal('weekDetailModal');
+        }
+
+        function closeWeekModal() {
+            stopNormAutoPlay();
+            hideBootstrapModal('weekDetailModal');
+        }
+
+        function navigateWeek(delta) {
+            const target = currentActiveWeek + delta;
+            if (target >= 1 && target <= 18) {
+                openWeekModal(target);
+            }
+        }
+
+        // Filter Term Cards interactively
+        function filterTerms(termFilter, btnElement) {
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            btnElement.classList.add('active');
+
+            const columns = document.querySelectorAll('.term-column');
+            columns.forEach(col => {
+                if (termFilter === 'all' || col.getAttribute('data-term') === termFilter) {
+                    col.classList.remove('d-none');
+                    if (termFilter !== 'all') {
+                        col.classList.remove('col-xl-4', 'col-md-6', 'col-md-12');
+                        col.classList.add('col-lg-8', 'mx-auto');
+                    } else {
+                        col.classList.remove('col-lg-8', 'mx-auto');
+                        if (col.getAttribute('data-term') === 'finals') {
+                            col.classList.add('col-md-12', 'col-xl-4');
+                        } else {
+                            col.classList.add('col-md-6', 'col-xl-4');
+                        }
+                    }
+                } else {
+                    col.classList.add('d-none');
+                }
+            });
+        }
+
+        // Live Search across Weekly Modules
+        function searchModules() {
+            const query = (document.getElementById('moduleSearchInput').value || '').toLowerCase().trim();
+            document.querySelectorAll('.week-link-item').forEach(item => {
+                const keywords = (item.getAttribute('data-search') || '').toLowerCase();
+                const text = (item.textContent || '').toLowerCase();
+                if (!query || keywords.includes(query) || text.includes(query)) {
+                    item.classList.remove('d-none');
+                } else {
+                    item.classList.add('d-none');
+                }
+            });
+        }
+
+        // Stop auto-play timer if user dismisses modal via backdrop/Escape
+        document.getElementById('weekDetailModal').addEventListener('hidden.bs.modal', stopNormAutoPlay);
+    </script>
+</body>
+</html>
