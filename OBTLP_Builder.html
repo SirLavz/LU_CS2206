@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OBTLP Builder - Laguna University</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<style>
+body{background:#dfe3e8;font-family:Arial,Helvetica,sans-serif}
+.toolbar{position:sticky;top:0;z-index:20;background:#14532d;color:#fff}
+.sheet{background:#fff;max-width:1200px;margin:1rem auto 3rem;padding:26px 34px;box-shadow:0 2px 10px rgba(0,0,0,.25);color:#000}
+.lh{display:flex;align-items:center;justify-content:center;gap:14px;position:relative;margin-bottom:14px}
+.logo{width:72px;height:72px;border-radius:50%;border:2px dashed #999;display:flex;align-items:center;justify-content:center;font-size:10px;text-align:center;cursor:pointer;overflow:hidden;flex:none;color:#777}
+.logo img{width:100%;height:100%;object-fit:cover}
+.univ{font-size:30px;line-height:1.05;text-align:center}
+.univ small{display:block;font-size:22px}
+.formno{position:absolute;right:0;top:0;font-size:10px}
+.title{text-align:center;font-weight:bold;font-size:16px;margin:10px 0 10px}
+.title i{display:block;font-size:15px}
+table.f{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:10px;table-layout:fixed}
+table.f th,table.f td{border:1px solid #000;padding:4px 6px;vertical-align:top;word-wrap:break-word}
+table.f th{background:#eee;text-align:center}
+.lab{background:#eee;font-weight:bold;width:16%}
+.ctr{text-align:center}
+.exam td{background:#eee;font-weight:bold;text-align:center}
+.wkn{text-align:center;font-weight:bold;width:4.5%}
+.ctl{width:62px;padding:2px!important;text-align:center;background:#f8f9fa}
+.ctl button{font-size:11px;padding:0 4px;line-height:18px;margin:1px}
+[contenteditable]{outline:none}
+[contenteditable]:hover{background:#f1f8ff}
+[contenteditable]:focus{background:#fff9db;box-shadow:inset 0 0 0 2px #f1c40f}
+[contenteditable]:empty::before{content:attr(data-ph);color:#9aa0a6;font-style:italic}
+ul.ed{margin:0;padding-left:20px}
+.sig td{height:70px}
+#side{position:fixed;top:49px;left:0;bottom:0;width:260px;background:#fff;border-right:1px solid #ccc;overflow:auto;z-index:10;font-size:14px}
+#side .list-group-item{border-left:0;border-right:0}
+@media(min-width:992px){.sheet{margin-left:280px;margin-right:20px}}
+@media(max-width:991px){#side{position:static;width:auto;max-height:45vh}}
+ul.arr{list-style:none;padding-left:6px}
+ul.arr>li::before{content:"\27A2\00a0"}
+ul.arr ol{padding-left:26px;margin:0;list-style:decimal}
+table.f{border:2px solid #000}
+.master{width:100%;border-collapse:collapse}
+.master>thead>tr>td,.master>tbody>tr>td{padding:0;border:0;vertical-align:top}
+@page{margin:17mm 10mm 10mm;@top-right{content:var(--fn,"LU-AA-FO-43 rev.0.09012021/Page ") counter(page) " of " counter(pages);font:bold 8pt Arial,Helvetica,sans-serif;vertical-align:bottom;padding-bottom:3mm}}
+@media print{
+ body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .no-print,.ctl,.formno{display:none!important}
+ .sheet{box-shadow:none;margin:0;padding:0;max-width:none}
+ [contenteditable]:empty::before{content:""}
+ [contenteditable]:hover,[contenteditable]:focus{background:none;box-shadow:none}
+ .master>thead{display:table-header-group}
+ #plan thead{display:table-header-group}
+ tr{page-break-inside:avoid}
+ table.f{font-size:8.5pt}
+ .univ{font-size:26px}.univ small{font-size:19px}
+ .lh{margin-bottom:6px}
+ .logo{border:none}
+ .logo:not(:has(img)){visibility:hidden}
+ .plan-title{page-break-before:always}
+ .sig{page-break-inside:avoid}
+}
+.sg2{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px;margin-top:16px}
+.sg2 td{border:1px dotted #aaa;padding:3px 6px;vertical-align:top}
+.sg2 .lb{height:42px}.sg2 .gp{width:10%}
+.sg2 .nm{text-align:center;font-weight:bold;padding-top:2px}.sg2 .ps{text-align:center;min-height:16px}
+.sg2 .si{height:44px}.sg2 .xb{font-size:10px;line-height:14px;padding:0 4px;display:block;margin:2px auto 0}
+@media print{.sg2 td{border:0!important}.sgb{page-break-inside:avoid}}
+</style>
+<style id="pg">@page{size:letter landscape}</style>
+</head>
+<body>
+<div class="toolbar no-print">
+ <div class="container-fluid d-flex flex-wrap align-items-center gap-2 py-2">
+  <strong class="me-2">OBTLP Builder</strong>
+  <button class="btn btn-sm btn-light" id="bSave">Save in browser</button>
+  <button class="btn btn-sm btn-primary" id="bGen" title="Let AI draft a complete OBTLP">&#10024; AI Generate</button>
+  <button class="btn btn-sm btn-outline-light" id="bAIset" title="API key and model">AI settings</button>
+  <button class="btn btn-sm btn-outline-light" id="bModules" title="Create an OBTLP from Prelim, Midterm and Final module PDFs">Analyze modules</button>
+  <button class="btn btn-sm btn-info" id="bUpload" title="Create an OBTLP from a PDF or Word file">Upload PDF / Word</button>
+  <button class="btn btn-sm btn-light" id="bExport">Export file</button>
+  <button class="btn btn-sm btn-light" id="bImport">Import file</button>
+  <select id="paper" class="form-select form-select-sm w-auto" title="Paper size (landscape)">
+   <option value="letter landscape">Letter</option>
+   <option value="A4 landscape">A4</option>
+   <option value="13in 8.5in">Long bond (8.5 x 13 in)</option>
+   <option value="legal landscape">Legal</option>
+  </select>
+  <button class="btn btn-sm btn-warning" id="bPrint">Print / Save as PDF</button>
+  <button class="btn btn-sm btn-outline-light" id="bReset">Clear this plan</button>
+  <span id="status" class="small ms-auto">Click any text to edit. Changes save automatically to your saved plans.</span>
+ </div>
+</div>
+<input type="file" id="fLogo" accept="image/*" hidden>
+<input type="file" id="fUp" accept=".pdf,.docx" hidden>
+<input type="file" id="fImport" accept=".json" hidden>
+
+<aside id="side" class="no-print"></aside>
+<div class="modal fade no-print" id="m" tabindex="-1"><div class="modal-dialog modal-lg modal-dialog-scrollable"><div class="modal-content">
+ <div class="modal-header"><h5 class="modal-title" id="mTitle"></h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+ <div class="modal-body" id="mBody"></div>
+ <div class="modal-footer" id="mFoot"></div>
+</div></div></div>
+
+<div class="sheet" id="sheet"><table class="master"><thead><tr><td>
+ <div class="lh">
+  <div class="logo" title="Click to add logo" data-act="logo">University logo</div>
+  <div class="univ"><span contenteditable="true">LAGUNA UNIVERSITY</span><small contenteditable="true">College of Computing Studies</small></div>
+  <div class="logo" title="Click to add logo" data-act="logo">College logo</div>
+  <div class="formno"><span contenteditable="true">LU-AA-FO-43 rev.0.09012021</span></div>
+ </div>
+</td></tr></thead><tbody><tr><td>
+ <div class="title"><span contenteditable="true">OUTCOMES-BASED TEACHING AND LEARNING PLAN</span><i>in <span contenteditable="true" data-ph="COURSE TITLE">DATABASE MANAGEMENT SYSTEM</span></i></div>
+
+ <table class="f">
+  <tr><td class="lab" contenteditable="true">PROGRAM INTENDED LEARNING OUTCOMES / STUDENT OUTCOMES ADDRESSED BY THE COURSE</td>
+   <td contenteditable="true" data-ph="At the end of the program, graduates are expected to: (one outcome per line)"><div>At the end of the program, graduates are expected to:</div><ul class="ed"><li><br></li></ul></td></tr>
+  <tr><td class="lab" contenteditable="true">COURSE INTENDED LEARNING OUTCOME</td>
+   <td contenteditable="true"><div>Upon successful completion of this course, students will be able to:</div><ul class="ed"><li><br></li></ul></td></tr>
+ </table>
+
+ <table class="f">
+  <tr><td class="lab" contenteditable="true">COURSE CODE</td><td class="ctr" contenteditable="true" data-ph="Course code">CC 2206</td><td class="lab" style="width:16%" contenteditable="true">COURSE TITLE</td><td contenteditable="true" data-ph="Course title">DATABASE MANAGEMENT SYSTEM</td></tr>
+  <tr><td class="lab" contenteditable="true">COURSE CREDITS</td><td class="ctr" contenteditable="true" data-ph="Units">3 UNITS</td><td class="lab" contenteditable="true">PRE-REQUISITE</td><td contenteditable="true" data-ph="Pre-requisite"></td></tr>
+  <tr><td class="lab" contenteditable="true">COURSE DESCRIPTION</td><td colspan="3" contenteditable="true" data-ph="Write the course description"></td></tr>
+  <tr><td class="lab" contenteditable="true">TEXTBOOK AND REFERENCE MATERIALS</td><td colspan="3" contenteditable="true" data-ph="One reference per line (APA format)"></td></tr>
+ </table>
+
+ <div class="title plan-title" style="text-align:center"><span contenteditable="true">TEACHING AND LEARNING PLAN</span></div>
+ <table class="f" id="plan">
+  <thead><tr>
+   <th class="wkn" contenteditable="true">Week</th><th contenteditable="true">DESIRED LEARNING OUTCOMES</th><th contenteditable="true">COURSE CONTENT</th><th contenteditable="true">TEACHING ACTIVITIES</th><th contenteditable="true">ASSESSMENTS</th><th contenteditable="true">MATERIALS</th><th contenteditable="true">REFERENCES</th><th class="ctl no-print">Row</th>
+  </tr></thead>
+  <tbody id="wk"></tbody>
+ </table>
+ <div class="no-print mb-3">
+  <button class="btn btn-sm btn-success" data-act="addEnd">+ Add week row</button>
+  <button class="btn btn-sm btn-secondary" data-act="addExamEnd">+ Add examination row</button>
+ </div>
+
+ <table class="f">
+  <tr><td colspan="2" contenteditable="true"><b>GRADING SYSTEM</b></td></tr>
+  <tr><td contenteditable="true"><b>Assessment Tasks 60%</b></td><td contenteditable="true"><b>Major Exams 40%</b></td></tr>
+  <tr><td colspan="2" contenteditable="true"><b>Periodic Grade 100%</b></td></tr>
+  <tr><td contenteditable="true">Prelim Grade = 60% Assessment Task (ATs) + 40% Prelim Exam</td><td class="ctr" contenteditable="true">Midterm Grade = 30% Prelim Grade + 70% (60% Midterm ATs + 40% Midterm Exam)</td></tr>
+  <tr><td colspan="2" class="ctr" contenteditable="true">Final Grade = 30% Midterm Grade + 70% (60% Final ATs + 40% Final Exam)</td></tr>
+ </table>
+
+ <table class="f">
+  <tr><td contenteditable="true"><b>COURSE REQUIREMENTS:</b><br><i>In order to pass the course: the students are expected to:</i></td></tr>
+  <tr><td contenteditable="true"><ul class="ed"><li>Attend the online meetings when called for;</li><li>Take and pass all the quizzes and examination with proper permit for major examination;</li><li>Complete and submit in due time assigned tasks, projects and researches;</li><li>Abide by the student's ethical role and character values in and out of the class;</li><li>Participate and join in all the activities of the College of Computing Studies and the University</li></ul></td></tr>
+ </table>
+
+</td></tr></tbody></table></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js"></script>
+<script>
+const KEY='obtlp-builder-v1';
+const $=s=>document.querySelector(s);
+const sheet=$('#sheet'), wk=$('#wk'), status=$('#status');
+const ph=['Desired learning outcome','Course content','Teaching activities','Assessments','Materials','References'];
+const ctl=`<td class="ctl no-print"><button class="btn btn-outline-success" data-act="add" title="Add row below">+</button><button class="btn btn-outline-secondary" data-act="addExam" title="Add exam row below">E</button><button class="btn btn-outline-secondary" data-act="up" title="Move up">&#9650;</button><button class="btn btn-outline-secondary" data-act="down" title="Move down">&#9660;</button><button class="btn btn-outline-danger" data-act="del" title="Delete row">&#10005;</button></td>`;
+function weekRow(n){const tr=document.createElement('tr');tr.innerHTML=`<td class="wkn" contenteditable="true" data-ph="#">${n??''}</td>`+ph.map(p=>`<td contenteditable="true" data-ph="${p}"></td>`).join('')+ctl;return tr}
+function examRow(t,n){const tr=document.createElement('tr');tr.className='exam';tr.innerHTML=`<td class="wkn" contenteditable="true" data-ph="#">${n??''}</td><td colspan="6" contenteditable="true" data-ph="EXAMINATION">${t||'EXAMINATION'}</td>`+ctl;return tr}
+function seed(){const wk=$('#wk');wk.innerHTML='';const ex={6:'PRELIMINARY EXAMINATION',12:'MIDTERM EXAMINATION',18:'FINAL EXAMINATION'};
+ for(let i=1;i<=18;i++)wk.appendChild(ex[i]?examRow(ex[i],i):weekRow(i))}
+function save(msg){try{if(cur&&lib[cur]){const p=lib[cur];p.html=sheet.innerHTML;p.t=Date.now();if(!p.custom)p.name=autoName();libSave();status.textContent=msg||'Saved '+new Date().toLocaleTimeString()}}catch(e){status.textContent='Browser storage unavailable - use Export file'}try{refresh()}catch(e){}}
+/* load() is defined in the saved-plans library below */
+let t;sheet.addEventListener('input',()=>{clearTimeout(t);t=setTimeout(()=>save(),700)});
+let logoTarget;
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,tr=b.closest('tr');
+ if(a==='logo'){logoTarget=b;$('#fLogo').click();return}
+ if(a==='add')tr.after(weekRow());
+ if(a==='addExam')tr.after(examRow());
+ if(a==='addEnd')$('#wk').appendChild(weekRow());
+ if(a==='addExamEnd')$('#wk').appendChild(examRow());
+ if(a==='up'&&tr.previousElementSibling)tr.previousElementSibling.before(tr);
+ if(a==='down'&&tr.nextElementSibling)tr.nextElementSibling.after(tr);
+ if(a==='del'&&confirm('Delete this row?'))tr.remove();
+ save();
+});
+$('#fLogo').addEventListener('change',e=>{const f=e.target.files[0];if(!f||!logoTarget)return;const r=new FileReader();
+ r.onload=()=>{logoTarget.innerHTML=`<img src="${r.result}" alt="logo">`;save()};r.readAsDataURL(f);e.target.value=''});
+$('#bSave').onclick=()=>save();
+function setFn(){const f=document.querySelector('.formno span');
+ document.documentElement.style.setProperty('--fn',JSON.stringify((f?f.textContent.trim():'LU-AA-FO-43 rev.0.09012021')+'/Page '))}
+window.addEventListener('beforeprint',setFn);
+$('#paper').onchange=e=>{$('#pg').textContent='@page{size:'+e.target.value+'}'};
+$('#bPrint').onclick=()=>{setFn();window.print()};
+function normalize(html){const d=document.createElement('div');d.innerHTML=html;
+ if(d.querySelector('.master'))return html;const lh=d.querySelector('.lh');if(!lh)return html;
+ const fn=lh.querySelector('.formno'),first=fn&&fn.firstElementChild;
+ if(fn)fn.innerHTML='<span contenteditable="true">'+(first?first.innerHTML:'LU-AA-FO-43 rev.0.09012021')+'</span>';
+ lh.remove();const ts=d.querySelectorAll('.title');if(ts[1])ts[1].classList.add('plan-title');
+ return '<table class="master"><thead><tr><td>'+lh.outerHTML+'</td></tr></thead><tbody><tr><td>'+d.innerHTML+'</td></tr></tbody></table>'}
+$('#bReset').onclick=()=>{if(confirm('Clear this plan back to a blank form? Your other saved plans are not affected.')){lib[cur].html='';lib[cur].custom=0;openPlan(cur);save('Plan cleared')}};
+$('#bExport').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({html:sheet.innerHTML})],{type:'application/json'}));a.download='OBTLP.json';a.click()};
+$('#bImport').onclick=()=>$('#fImport').click();
+$('#fImport').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
+ r.onload=()=>{try{const h=normalize(JSON.parse(r.result).html);save();const id=newId();lib[id]={name:'Imported OBTLP',t:Date.now(),html:h};openPlan(id);save('Imported as a new saved plan')}catch(x){alert('That file is not a valid OBTLP export.')}};r.readAsText(f);e.target.value=''});
+/* ---- Sidebar + modal entry editor ---- */
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const q=(s,r=sheet)=>r.querySelector(s), qa=(s,r=sheet)=>[...r.querySelectorAll(s)];
+const M=()=>bootstrap.Modal.getOrCreateInstance($('#m'));
+function sections(){
+ const T=qa('table.f'),c=(t,r,i)=>T[t].rows[r].cells[i],b=x=>x.querySelector('b')||x;
+ const lead=' (first line is the lead-in, each next line becomes a bullet)';
+ return [
+ {id:'head',t:'Letterhead and title',f:[{l:'University name',e:q('.univ span')},{l:'College name',e:q('.univ small')},{l:'Form number',e:q('.formno span')},{l:'Document title',e:q('.title span')},{l:'Course title under the document title',e:q('.title i span')}]},
+ {id:'peo',t:'Program educational objectives',f:[{l:'Program educational objectives (first line is the lead-in, each next line becomes a bullet; start a line with spaces to make it a numbered sub-item of the bullet above)',e:c(0,0,1),k:'peo'}]},
+ {id:'pilo',t:'Program outcomes',f:[{l:'Program intended learning outcomes'+lead,e:c(0,1,1),k:'list',arr:1}]},
+ {id:'cilo',t:'Course outcomes',f:[{l:'Course intended learning outcomes'+lead,e:c(0,2,1),k:'list'}]},
+ {id:'course',t:'Course information',f:[{l:'Course code',e:c(1,0,1)},{l:'Course title',e:c(1,0,3)},{l:'Course credits',e:c(1,1,1)},{l:'Pre-requisite',e:c(1,1,3)},{l:'Course description',e:c(1,2,1),m:1},{l:'Textbook and reference materials (one per line)',e:c(1,3,1),m:1}]},
+ {id:'grade',t:'Grading system',f:[{l:'Assessment tasks',e:b(c(3,1,0))},{l:'Major exams',e:b(c(3,1,1))},{l:'Periodic grade',e:b(c(3,2,0))},{l:'Prelim grade formula',e:c(3,3,0)},{l:'Midterm grade formula',e:c(3,3,1)},{l:'Final grade formula',e:c(3,4,0)}]},
+ {id:'req',t:'Course requirements',f:[{l:'Requirements (one per line)',e:c(4,1,0),k:'ul'}]},
+ sigSection()
+ ].map(s=>({...s,f:s.f.filter(f=>f.e)}));
+}
+const PEO_ROW=`<td class="lab" contenteditable="true">PROGRAM EDUCATIONAL OBJECTIVES</td><td contenteditable="true"><div>Three to five years after graduation, the BS Computer Science alumni shall:</div><ul class="ed arr"><li>Have advanced their practice in the field of computing.</li><li>Be globally competitive in their field of specialization by:<ol><li>pursuing professional development.</li><li>exhibiting integrity towards excellence.</li><li>manifesting proper ethical principles and values; and</li><li>promoting social responsibilities in their profession.</li></ol></li></ul></td>`;
+function ensurePEO(){const t=sheet.querySelector('table.f');if(!t||t.rows.length>=3)return;
+ t.insertRow(0).innerHTML=PEO_ROW;qa('ul.ed',t.rows[1].cells[1]).forEach(u=>u.classList.add('arr'))}
+function getV(f){const e=f.e;
+ if(f.k==='peo'){const d=e.querySelector(':scope>div'),u=e.querySelector('ul'),o=[d?d.innerText.trim():''];
+  (u?[...u.children]:[]).forEach(li=>{o.push([...li.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim());
+   li.querySelectorAll('ol>li').forEach(x=>o.push('   '+x.innerText.trim()))});return o.join('\n')}
+ if(f.k==='list'){const d=e.querySelector(':scope>div'),u=e.querySelector('ul');
+  return [d?d.innerText.trim():'',...(u?[...u.children]:[]).map(l=>l.innerText.trim()).filter(Boolean)].join('\n').trim()}
+ if(f.k==='ul')return qa('li',e).map(l=>l.innerText.trim()).filter(Boolean).join('\n');
+ return e.innerText.trim()}
+function setV(f,v){const e=f.e,ls=v.split('\n').map(x=>x.trim());
+ const li=a=>a.filter(Boolean).map(x=>`<li>${esc(x)}</li>`).join('')||'<li><br></li>';
+ if(f.k==='peo'){const raw=v.split('\n'),it=[];
+  raw.slice(1).forEach(l=>{if(!l.trim())return;if(/^\s/.test(l)&&it.length)it[it.length-1].s.push(l.trim());else it.push({t:l.trim(),s:[]})});
+  e.innerHTML=`<div>${esc((raw[0]||'').trim())}</div><ul class="ed arr">`+(it.map(i=>`<li>${esc(i.t)}${i.s.length?'<ol>'+i.s.map(x=>`<li>${esc(x)}</li>`).join('')+'</ol>':''}</li>`).join('')||'<li><br></li>')+'</ul>'}
+ else if(f.k==='list')e.innerHTML=`<div>${esc(ls[0]||'')}</div><ul class="ed${f.arr?' arr':''}">${li(ls.slice(1))}</ul>`;
+ else if(f.k==='ul')e.innerHTML=`<ul class="ed">${li(ls)}</ul>`;
+ else e.innerHTML=esc(v.trim()).replace(/\n/g,'<br>')}
+function weekFields(tr){const c=tr.cells;
+ if(tr.classList.contains('exam'))return[{l:'Week number',e:c[0]},{l:'Examination label',e:c[1]}];
+ return ['Week number','Desired learning outcomes','Course content','Teaching activities','Assessments','Materials','References'].map((l,i)=>({l,e:c[i],m:i>0}))}
+let ctx=null;
+const foot=x=>`${x||''}<button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button class="btn btn-success" data-m="save">Save to form</button>`;
+function openM(title,fields,ft,c){ctx={fields,...c};$('#mTitle').textContent=title;
+ $('#mBody').innerHTML=fields.map((f,i)=>{const v=esc(getV(f)),big=f.k||f.m;
+  return `<div class="mb-3"><label class="form-label small fw-semibold" for="mf${i}">${f.l}</label>`+(big?`<textarea class="form-control" id="mf${i}" rows="${f.k?7:4}">${v}</textarea>`:`<input class="form-control" id="mf${i}" value="${v}">`)+`</div>`}).join('')+aiPanel();
+ $('#mFoot').innerHTML=foot(ft);M().show();setTimeout(()=>$('#mf0')&&$('#mf0').focus(),250)}
+function applyM(){if(ctx){ctx.fields.forEach((f,i)=>setV(f,$('#mf'+i).value));save()}}
+function openSec(id){const s=sections().find(x=>x.id===id);if(s)openM(s.t,s.f,id==='sig'?'<button class="btn btn-outline-success me-auto" data-sg="add">+ Instructor</button><button class="btn btn-outline-danger" data-sg="rem">&minus; Instructor</button>':'',{})}
+function openWeek(i){const rows=qa('#wk tr');if(i<0||i>=rows.length)return;const tr=rows[i];
+ const nav=`<button class="btn btn-outline-danger" data-m="del">Delete row</button><button class="btn btn-outline-primary ms-auto" data-m="prev"${i?'':' disabled'}>&lsaquo; Previous</button><button class="btn btn-outline-primary" data-m="next"${i<rows.length-1?'':' disabled'}>Next &rsaquo;</button>`;
+ openM((tr.classList.contains('exam')?'Examination row ':'Plan row ')+(i+1)+' of '+rows.length,weekFields(tr),nav,{idx:i})}
+function refresh(){const st=$('#side').scrollTop;let tot=0,fil=0;
+ const items=sections().map(s=>{const n=s.f.filter(f=>getV(f)).length;tot+=s.f.length;fil+=n;
+  return `<button class="list-group-item list-group-item-action d-flex justify-content-between align-items-center" data-sec="${s.id}">${s.t}<span class="badge ${n===s.f.length?'text-bg-success':'text-bg-secondary'}">${n}/${s.f.length}</span></button>`}).join('');
+ const wks=qa('#wk tr').map((tr,i)=>{const ex=tr.classList.contains('exam'),c=[...tr.cells],has=ex||c.slice(1,7).some(x=>x.innerText.trim());
+  const lab=ex?c[1].innerText.trim():(c[1].innerText.trim().split('\n')[0]||'(empty)');if(!ex){tot++;if(has)fil++}
+  return `<button class="list-group-item list-group-item-action py-1 small ${ex?'fw-bold bg-light':''}" data-wk="${i}"><span class="${has?'text-success':'text-muted'} me-1">&#9679;</span>${esc(c[0].innerText.trim()||'-')} &middot; ${esc(lab.slice(0,26))}</button>`}).join('');
+ const p=tot?Math.round(100*fil/tot):0;
+ $('#side').innerHTML=libHTML()+`<div class="p-3 border-bottom"><div class="fw-bold">Entries</div><div class="progress mt-2" style="height:8px"><div class="progress-bar bg-success" style="width:${p}%"></div></div><div class="small text-muted mt-1">${p}% filled. Click an entry to edit it.</div><button class="btn btn-sm btn-primary w-100 mt-2" data-ai="review">&#10024; AI review of this plan</button></div>
+ <div class="list-group list-group-flush">${items}</div>
+ <div class="px-3 py-2 d-flex justify-content-between align-items-center bg-light border-top border-bottom"><strong class="small">Weekly plan</strong><span><button class="btn btn-sm btn-success py-0" data-act="addEnd">+ Week</button> <button class="btn btn-sm btn-secondary py-0" data-act="addExamEnd">+ Exam</button></span></div>
+ <div class="list-group list-group-flush">${wks}</div>`;$('#side').scrollTop=st}
+document.addEventListener('click',e=>{
+ const s=e.target.closest('[data-sec]'),w=e.target.closest('[data-wk]'),m=e.target.closest('[data-m]');
+ if(s)openSec(s.dataset.sec);
+ if(w)openWeek(+w.dataset.wk);
+ if(m){const a=m.dataset.m;
+  if(a==='save'){applyM();M().hide()}
+  if(a==='prev'||a==='next'){const i=ctx.idx;applyM();openWeek(a==='prev'?i-1:i+1)}
+  if(a==='del'&&confirm('Delete this row from the plan?')){const i=ctx.idx;qa('#wk tr')[i].remove();ctx=null;M().hide();save()}}
+});
+$('#m').addEventListener('keydown',e=>{if(e.ctrlKey&&e.key==='Enter'){applyM();M().hide()}});
+const BLANK=sheet.innerHTML,LIB='obtlp-lib-v2',CUR='obtlp-cur';
+let lib={},cur=null;
+const newId=()=>'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+const recent=()=>Object.keys(lib).sort((a,b)=>lib[b].t-lib[a].t);
+function libSave(){localStorage.setItem(LIB,JSON.stringify(lib));localStorage.setItem(CUR,cur)}
+function autoName(){try{const r=qa('table.f')[1].rows[0],n=(r.cells[1].innerText+' '+r.cells[3].innerText).trim();return n||'Untitled OBTLP'}catch(e){return 'Untitled OBTLP'}}
+function openPlan(id){cur=id;const h=lib[id].html;if(h)sheet.innerHTML=normalize(h);else{sheet.innerHTML=BLANK;seed()}ensurePEO();ensureSig()}
+function load(){try{lib=JSON.parse(localStorage.getItem(LIB)||'{}');cur=localStorage.getItem(CUR)}catch(e){lib={}}
+ if(!Object.keys(lib).length){let s='';try{s=localStorage.getItem(KEY)||''}catch(e){}cur=newId();lib[cur]={name:'Untitled OBTLP',t:Date.now(),html:s}}
+ if(!lib[cur])cur=recent()[0];openPlan(cur);try{libSave()}catch(e){}}
+function switchTo(id){if(id===cur)return;save();openPlan(id);save('Opened "'+lib[id].name+'"')}
+function newPlan(){save();const id=newId();lib[id]={name:'Untitled OBTLP',t:Date.now(),html:''};openPlan(id);save('New blank plan created')}
+function dupPlan(id){if(id===cur)save();const s=lib[id],n=newId();lib[n]={name:s.name+' (copy)',custom:1,t:Date.now(),html:s.html};libSave();refresh();status.textContent='Duplicated. Click the copy to open it.'}
+function renamePlan(id){const n=prompt('Rename this OBTLP',lib[id].name);if(n&&n.trim()){lib[id].name=n.trim();lib[id].custom=1;libSave();refresh()}}
+function delPlan(id){if(!confirm('Delete "'+lib[id].name+'" from your saved plans? This cannot be undone.'))return;
+ delete lib[id];if(id===cur){const k=recent()[0];if(k)openPlan(k);else{const n=newId();lib[n]={name:'Untitled OBTLP',t:Date.now(),html:''};openPlan(n)}}save('Plan deleted')}
+function libHTML(){const row=id=>{const p=lib[id],on=id===cur,d=new Date(p.t),bt='btn btn-sm btn-link p-0 px-1 text-decoration-none '+(on?'text-white':'text-secondary');
+  return `<div class="list-group-item p-1 d-flex align-items-center ${on?'active':''}"><button class="btn btn-link text-start flex-grow-1 p-1 text-decoration-none ${on?'text-white':'text-dark'}" data-lib="open" data-id="${id}" style="min-width:0"><div class="fw-semibold text-truncate">${esc(p.name)}</div><div style="font-size:11px" class="opacity-75">${on?'Open now - ':''}${d.toLocaleDateString(undefined,{month:'short',day:'numeric'})} ${d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</div></button><button class="${bt}" data-lib="dup" data-id="${id}" title="Duplicate">&#10064;</button><button class="${bt}" data-lib="ren" data-id="${id}" title="Rename">&#9998;</button><button class="${bt}" data-lib="del" data-id="${id}" title="Delete">&#10005;</button></div>`};
+ return `<div class="p-3 border-bottom"><div class="d-flex justify-content-between align-items-center mb-2"><strong>Saved OBTLPs (${Object.keys(lib).length})</strong><span><button class="btn btn-sm btn-info py-0" data-lib="upload">Upload file</button> <button class="btn btn-sm btn-success py-0" data-lib="new">+ New</button></span></div><div class="list-group" style="max-height:210px;overflow:auto">${recent().map(row).join('')}</div></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-lib]');if(!b)return;const a=b.dataset.lib,id=b.dataset.id;
+ if(a==='upload')$('#fUp').click();if(a==='new')newPlan();if(a==='open')switchTo(id);if(a==='dup')dupPlan(id);if(a==='ren')renamePlan(id);if(a==='del')delPlan(id)});
+window.addEventListener('pagehide',()=>save());
+/* ===== File import: PDF / Word -> OBTLP data ===== */
+const MK=/^([^\p{L}\p{N}\s(\["“'‘])\s*/u,SUBN=/^(\d{1,2}|[a-z])[.)]\s+/,HDR=/LAGUNA UNIVERSITY|LU-AA-FO|^College of Computing|OUTCOMES-BASED TEACHING/i,REF=/^[^()]{2,90}\((\d{4}[a-z]?|n\.d\.)\)/;
+const norm=s=>String(s==null?'':s).replace(/\s+/g,' ').trim();
+const jn=a=>a.reduce((s,i,k)=>k&&(i.x-(a[k-1].x+a[k-1].w)>1.2)?s+' '+i.s:s+i.s,'');
+function clusterLines(items,tol=3){const s=[...items].sort((a,b)=>a.y-b.y||a.x-b.x),o=[];
+ s.forEach(i=>{const l=o[o.length-1];if(l&&Math.abs(l.y-i.y)<=tol)l.items.push(i);else o.push({y:i.y,items:[i]})});
+ o.forEach(l=>{l.items.sort((a,b)=>a.x-b.x);l.t=norm(jn(l.items))});return o}
+function joinLines(ls){if(!ls.length)return'';const d=ls.slice(1).map((l,i)=>l.y-ls[i].y).filter(x=>x>3),p=d.length?Math.min(...d):1e9;
+ return ls.map((l,i)=>i?((l.y-ls[i-1].y>p*1.45||/^(\d{1,2}[.)]\s|[^\p{L}\p{N}\s(\["“'‘]\s?)/u.test(l.t))?'\n':(/[-\/]$/.test(ls[i-1].t)&&/^[a-z]/.test(l.t)?'':' '))+l.t:l.t).join('')}
+const cat=(a,b)=>/[-\/]$/.test(a)&&/^[a-z]/.test(b)?a+b:a+' '+b;
+function toItems(ts){const o=[];let pl='';ts.forEach(raw=>{let t=norm(raw);if(!t)return;const prev=pl;pl=t;
+ if(MK.test(t))o.push(t.replace(MK,''));
+ else if(SUBN.test(t)&&o.length)o.push('   '+t.replace(SUBN,''));
+ else if(!o.length||/:$/.test(o[o.length-1].trim())||(/[.;]$/.test(prev)&&/^[A-Z]/.test(t)))o.push(t);
+ else o[o.length-1]=cat(o[o.length-1],t)});return o}
+function refsFrom(ts){const o=[];ts.forEach(t=>{if(!o.length||REF.test(t))o.push(t);else o[o.length-1]=cat(o[o.length-1],t)});return o}
+function labelKey(t){t=t.toUpperCase();return /EDUCATIONAL OBJECTIVES/.test(t)?'peo':/COURSE INTENDED/.test(t)?'cilo':/PROGRAM INTENDED|STUDENT OUTCOMES/.test(t)?'pilo':/COURSE CODE/.test(t)?'code':/CREDITS/.test(t)?'credits':/COURSE DESCRIPTION/.test(t)?'desc':/TEXTBOOK|REFERENCE MATERIALS/.test(t)?'refs':null}
+/* --- PDF geometry --- */
+function segs(ol,O,H){let m=[1,0,0,1,0,0];const st=[],h=[],v=[];
+ const P=(x,y)=>[m[0]*x+m[2]*y+m[4],H-(m[1]*x+m[3]*y+m[5])];
+ const add=(p,q)=>{const dx=Math.abs(p[0]-q[0]),dy=Math.abs(p[1]-q[1]);
+  if(dy<=2.5&&dx>20)h.push({y:(p[1]+q[1])/2,x1:Math.min(p[0],q[0]),x2:Math.max(p[0],q[0])});
+  else if(dx<=2.5&&dy>20)v.push({x:(p[0]+q[0])/2,y1:Math.min(p[1],q[1]),y2:Math.max(p[1],q[1])})};
+ ol.fnArray.forEach((fn,i)=>{const a=ol.argsArray[i];
+  if(fn===O.save)st.push(m);else if(fn===O.restore)m=st.pop()||m;
+  else if(fn===O.transform)m=[a[0]*m[0]+a[1]*m[2],a[0]*m[1]+a[1]*m[3],a[2]*m[0]+a[3]*m[2],a[2]*m[1]+a[3]*m[3],a[4]*m[0]+a[5]*m[2]+m[4],a[4]*m[1]+a[5]*m[3]+m[5]];
+  else if(fn===O.constructPath){const ops=a[0],c=a[1];let k=0,cur=null;
+   ops.forEach(op=>{
+    if(op===O.moveTo){cur=P(c[k],c[k+1]);k+=2}
+    else if(op===O.lineTo){const q=P(c[k],c[k+1]);k+=2;if(cur)add(cur,q);cur=q}
+    else if(op===O.curveTo)k+=6;else if(op===O.curveTo2||op===O.curveTo3)k+=4;
+    else if(op===O.rectangle){const p=P(c[k],c[k+1]),q=P(c[k]+c[k+2],c[k+1]+c[k+3]);k+=4;
+     const dx=Math.abs(q[0]-p[0]),dy=Math.abs(q[1]-p[1]);
+     if(dy<=2.5||dx<=2.5)add(p,q);else{add(p,[q[0],p[1]]);add([p[0],q[1]],q);add(p,[p[0],q[1]]);add([q[0],p[1]],q)}}})}});
+ return{h,v}}
+async function pdfPages(buf){
+ if(typeof window!=='undefined')pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+ const pdf=await pdfjsLib.getDocument({data:new Uint8Array(buf)}).promise,O=pdfjsLib.OPS,out=[];
+ for(let n=1;n<=pdf.numPages;n++){const pg=await pdf.getPage(n),vp=pg.getViewport({scale:1}),H=vp.height,tc=await pg.getTextContent();
+  const items=tc.items.filter(i=>i.str&&i.str.trim()).map(i=>({s:i.str,x:i.transform[4],y:H-i.transform[5],w:i.width}));
+  out.push({items,W:vp.width,H,...segs(await pg.getOperatorList(),O,H)})}
+ return out}
+function groups(vals,tol=2){const s=[...vals].sort((a,b)=>a.k-b.k),o=[];
+ s.forEach(v=>{const g=o[o.length-1];if(g&&v.k-g.k<=tol){g.k=(g.k*g.n+v.k)/(g.n+1);g.len+=v.len;g.n++}else o.push({k:v.k,len:v.len,n:1})});return o}
+function planBands(pg,ls){
+ const hd=ls.find(l=>/DESIRED LEARNING/i.test(l.t)),top=hd?hd.y-14:0,hdY=hd?hd.y+9:-1,gr=ls.find(l=>/^GRADING SYSTEM/i.test(l.t)),bot=gr?gr.y-4:pg.H;
+ const vg=groups(pg.v.filter(s=>s.y1>=top-3&&s.y2<=bot+3).map(s=>({k:s.x,len:s.y2-s.y1}))).filter(g=>g.len>=60).sort((a,b)=>b.len-a.len).slice(0,8).sort((a,b)=>a.k-b.k);
+ if(vg.length<8)return null;
+ const cx=vg.map(g=>g.k),span=cx[7]-cx[0];
+ const hg=groups(pg.h.filter(s=>s.y>=top-3&&s.y<=bot+3).map(s=>({k:s.y,len:s.x2-s.x1}))).filter(g=>g.len>=span*.7).map(g=>g.k);
+ const res=[];
+ for(let i=0;i+1<hg.length;i++){const a=hg[i],b=hg[i+1];
+  const its=pg.items.filter(t=>t.y>hdY&&t.y>a&&t.y<=b+1&&t.x+1>=cx[0]&&t.x<cx[7]);
+  res.push(Array.from({length:7},(_,k)=>joinLines(clusterLines(its.filter(t=>t.x+1>=cx[k]&&t.x+1<cx[k+1])))))}
+ return res}
+function planRows(pages){const rows=[];
+ pages.forEach(pg=>{const ls=clusterLines(pg.items);if(!rows.length&&!ls.some(l=>/DESIRED LEARNING/i.test(l.t)))return;
+  const bs=planBands(pg,ls);if(!bs)return;
+  bs.forEach(c=>{if(/^week$/i.test(norm(c[0]))||/DESIRED/i.test(c[1]))return;
+   const n=norm(c[0]),rest=norm(c.slice(1).join(' '));if(!n&&!rest)return;
+   const last=rows[rows.length-1];
+   if(/^\d{1,2}$/.test(n)&&/EXAMINATION/i.test(rest)&&rest.length<60)rows.push({ex:1,n,t:rest});
+   else if(/^\d{1,2}$/.test(n))rows.push({n,c:c.slice(1)});
+   else if(last&&!last.ex)c.slice(1).forEach((t,k)=>{if(t.trim())last.c[k]=(last.c[k]?last.c[k]+'\n':'')+t.trim()})})});
+ return rows}
+/* --- form section blocks (before the plan table) --- */
+function formBlocks(pages){const ev=[];let sub='';
+ pages.forEach((pg,pi)=>{const edge=pg.W*.19;
+  const ls=clusterLines(pg.items).filter(l=>{if(HDR.test(l.t))return false;if(/^in\s+\S/.test(l.t)&&l.y<pg.H*.25){sub=sub||l.t.replace(/^in\s+/,'');return false}return true});
+  const its=ls.flatMap(l=>l.items),L=clusterLines(its.filter(i=>i.x<edge)),C=clusterLines(its.filter(i=>i.x>=edge));
+  let g=null;L.forEach(l=>{if(g&&l.y-g.last<=12){g.t+=' '+l.t;g.last=l.y}else{g={y:l.y,last:l.y,t:l.t};ev.push({pi,y:g.y-6,g})}});
+  C.forEach(l=>ev.push({pi,y:l.y,l}))});
+ ev.sort((a,b)=>a.pi-b.pi||a.y-b.y);const out={};let cur=null;
+ ev.forEach(e=>{if(e.g)cur=labelKey(e.g.t)||cur;else if(cur)(out[cur]=out[cur]||[]).push(e.l)});
+ return{out,sub}}
+function parseForm(pages){const{out,sub}=formBlocks(pages),T=k=>(out[k]||[]).map(l=>l.t),d={sub};
+ ['peo','pilo','cilo'].forEach(k=>{const it=toItems(T(k));if(it.length)d[k]=it});
+ let m=norm(T('code').join(' ')).match(/^(.*?)\s*COURSE TITLE\s*(.*)$/i);if(m){d.code=m[1];d.title=m[2]}
+ m=norm(T('credits').join(' ')).match(/^(.*?)\s*PRE-?REQUISITE\s*(.*)$/i);if(m){d.credits=m[1];d.prereq=m[2]}
+ if(out.desc)d.desc=joinLines(out.desc);
+ if(out.refs)d.refs=refsFrom(T('refs')).join('\n');
+ return d}
+function reqFrom(ts,para){const i=ts.findIndex(t=>/COURSE REQUIREMENTS/i.test(t));if(i<0)return[];const o=[];
+ for(const t of ts.slice(i+1)){if(/^Prepared by/i.test(t))break;if(/^In order to pass/i.test(t))continue;
+  if(para||MK.test(t)||!o.length)o.push(t.replace(MK,''));else o[o.length-1]+=' '+t}return o}
+function sigPdf(ls){const i=ls.findIndex(l=>/^Prepared by/i.test(l.t));if(i<0)return null;
+ const its=ls[i].items,c1=its.find(t=>/Checked/i.test(t.s)),c2=its.find(t=>/Approved/i.test(t.s));if(!c1||!c2)return null;
+ const split=a=>{if(a.length<2)return[a];let gi=-1,g=0;for(let k=1;k<a.length;k++){const d=a[k].x-(a[k-1].x+a[k-1].w);if(d>g){g=d;gi=k}}return g>40?[a.slice(0,gi),a.slice(gi)]:[a]};
+ const row=n=>{const a=[[],[],[]];((ls[i+n]||{}).items||[]).forEach(t=>a[t.x<c1.x-4?0:t.x<c2.x-4?1:2].push(t));return a.map(split).map(p=>p.map(q=>norm(jn(q))))};
+ const nm=row(1),ps=row(2),g=(a,k)=>(a&&a[k])||'';
+ return{prep:[g(nm[0],0),g(ps[0],0)],chk:[g(nm[1],0),g(ps[1],0)],app:[[g(nm[2],0),g(ps[2],0)],[g(nm[2],1),g(ps[2],1)]]}}
+function parsePdf(pages){
+ const fp=pages.findIndex(pg=>clusterLines(pg.items).some(l=>/DESIRED LEARNING/i.test(l.t)));
+ const d=parseForm(pages.slice(0,fp<0?pages.length:fp));d.rows=planRows(pages.slice(Math.max(fp,0)));
+ const tl=pages.slice(Math.max(fp,0)).flatMap(pg=>clusterLines(pg.items).filter(l=>!HDR.test(l.t)));
+ d.req=reqFrom(tl.map(l=>l.t));d.sig=sigPdf(tl);d.raw=pages.map(pg=>clusterLines(pg.items).map(l=>l.t).join('\n')).join('\n\n').slice(0,60000);return d}
+/* --- Word (.docx) via mammoth --- */
+async function parseDocx(buf){
+ const r=await mammoth.convertToHtml({arrayBuffer:buf}),doc=new DOMParser().parseFromString(r.value,'text/html');
+ doc.querySelectorAll('br').forEach(b=>b.replaceWith('\n'));
+ const leaf=b=>!b.querySelector('p,li');
+ const bl=b=>b.textContent.split('\n').map(norm).filter(Boolean).map((t,i)=>(i===0&&b.tagName==='LI'?'• ':'')+t);
+ const cellStr=td=>{const l=[...td.querySelectorAll('p,li')].filter(leaf).flatMap(bl);return l.length?l.join('\n'):norm(td.textContent)};
+ const d={rows:[]};let inPlan=false;
+ doc.querySelectorAll('table').forEach(t=>[...t.rows].forEach(tr=>{
+  const c=[...tr.cells].map(cellStr),j=c.join(' '),n=norm(c[0]),rest=norm(c.slice(1).join(' '));
+  if(/DESIRED LEARNING/i.test(j)){inPlan=true;return}
+  if(inPlan){const last=d.rows[d.rows.length-1];
+   if(/^\d{1,2}$/.test(n)&&/EXAMINATION/i.test(rest)&&rest.length<60)d.rows.push({ex:1,n,t:rest});
+   else if(c.length>=7&&/^\d{1,2}$/.test(n))d.rows.push({n,c:c.slice(1,7)});
+   else if(c.length>=7&&!n&&last&&!last.ex)c.slice(1,7).forEach((x,k)=>{if(x.trim())last.c[k]=(last.c[k]?last.c[k]+'\n':'')+x.trim()});
+   return}
+  const k=labelKey(n);if(!k)return;
+  if(k==='code'){d.code=norm(c[1]);d.title=norm(c[3])}
+  else if(k==='credits'){d.credits=norm(c[1]);d.prereq=norm(c[3])}
+  else if(k==='desc')d.desc=norm(c[1]);
+  else if(k==='refs')d.refs=(c[1]||'').split('\n').filter(Boolean).join('\n');
+  else{const it=toItems((c[1]||'').split('\n'));if(it.length)d[k]=it}}));
+ const all=[...doc.body.querySelectorAll('p,li')].filter(leaf).flatMap(bl);
+ d.req=reqFrom(all,true);
+ const ix=x=>all.findIndex(t=>x.test(t)),a=ix(/^Prepared by/i),b=ix(/^Checked by/i),c=ix(/^Approved by/i);
+ if(a>=0&&b>a&&c>b){const p=all.slice(a+1,b),k=all.slice(b+1,c),q=all.slice(c+1,c+5);
+  d.sig={prep:[p[0]||'',p[1]||''],chk:[k[0]||'',k[1]||''],app:[[q[0]||'',q[1]||''],[q[2]||'',q[3]||'']]}}
+ d.raw=all.join('\n').slice(0,60000);return d}
+async function parseFile(file){const buf=await file.arrayBuffer(),n=file.name.toLowerCase();
+ if(n.endsWith('.pdf')){if(typeof pdfjsLib==='undefined')throw new Error('The PDF reader could not load. Check your internet connection and reload.');return parsePdf(await pdfPages(buf))}
+ if(n.endsWith('.docx')){if(typeof mammoth==='undefined')throw new Error('The Word reader could not load. Check your internet connection and reload.');return parseDocx(buf)}
+ throw new Error('Please choose a PDF or a Word (.docx) file. Older .doc files must be saved as .docx first.')}
+
+
+/* ---- Upload a file -> create an OBTLP ---- */
+let pending=null;
+function summary(d,fn){const rows=d.rows||[],ws=rows.filter(r=>!r.ex).length,ex=rows.length-ws,nl=a=>a?a.length:0,refs=d.refs?d.refs.split('\n').length:0;
+ const row=(l,v)=>`<tr><td>${l}</td><td class="text-end">${v?'<span class="text-success">'+esc(v)+'</span>':'<span class="text-muted">not found</span>'}</td></tr>`;
+ const sg=d.sig?sigCount(d.sig):0;
+ return `<p class="small mb-2">Detected in <b>${esc(fn)}</b>. A new saved plan will be created from it. Anything not found stays blank, and you can edit every field afterwards.</p><table class="table table-sm small mb-0"><tbody>`
+ +row('Course code and title',((d.code||'')+' '+(d.title||'')).trim())+row('Credits',d.credits)+row('Pre-requisite',d.prereq)
+ +row('Course description',d.desc?d.desc.split(' ').length+' words':'')+row('References',refs?refs+' items':'')
+ +row('Program educational objectives',nl(d.peo)?nl(d.peo)+' lines':'')+row('Program intended learning outcomes',nl(d.pilo)?nl(d.pilo)+' lines':'')
+ +row('Course intended learning outcomes',nl(d.cilo)?nl(d.cilo)+' lines':'')+row('Weekly plan',rows.length?ws+' week rows, '+ex+' exam rows':'')
+ +row('Course requirements',nl(d.req)?nl(d.req)+' items':'')+row('Signatories',sg?sg+' names':'')+`</tbody></table>`}
+function applyData(d){save();const id=newId();lib[id]={name:'Imported OBTLP',t:Date.now(),html:''};openPlan(id);
+ const S=sections(),F=(s,i)=>{const x=S.find(o=>o.id===s);return x&&x.f[i]},L=a=>a&&a.length?a.join('\n'):'';
+ const put=(s,i,v)=>{const f=F(s,i);if(f&&v)setV(f,v)};
+ put('head',4,(d.title||d.sub||'').toUpperCase());put('peo',0,L(d.peo));put('pilo',0,L(d.pilo));put('cilo',0,L(d.cilo));
+ put('course',0,d.code);put('course',1,d.title);put('course',2,d.credits);put('course',3,d.prereq);put('course',4,d.desc);put('course',5,d.refs);
+ put('req',0,L(d.req));
+ if(d.sig)setSig(normSig(d.sig));
+ if(d.rows&&d.rows.length){const wk=$('#wk');wk.innerHTML='';
+  d.rows.forEach(r=>{let tr;if(r.ex)tr=examRow(r.t,r.n);else{tr=weekRow(r.n);r.c.forEach((t,k)=>{if(tr.cells[k+1])tr.cells[k+1].innerHTML=esc(t||'').replace(/\n/g,'<br>')})}wk.appendChild(tr)})}
+ save('OBTLP created from the uploaded file')}
+async function importFile(file){status.textContent='Reading '+file.name+' ...';
+ try{const d=await parseFile(file);pending=d;pendingName=file.name;ctx=null;
+  $('#mTitle').textContent='Create OBTLP from file';$('#mBody').innerHTML=summary(d,file.name);
+  $('#mFoot').innerHTML='<button class="btn btn-outline-primary me-auto" data-ai="improve">&#10024; Improve with AI</button><button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button class="btn btn-success" data-up="go">Create saved plan</button>';
+  M().show();status.textContent='Review what was detected.'}
+ catch(e){console.error(e);alert(e&&e.message?e.message:'Could not read that file.');status.textContent='Import failed'}}
+$('#bUpload').onclick=()=>$('#fUp').click();
+$('#fUp').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)importFile(f)});
+document.addEventListener('click',e=>{if(e.target.closest('[data-up="go"]')&&pending){applyData(pending);pending=null;M().hide()}});
+document.addEventListener('dragover',e=>e.preventDefault());
+document.addEventListener('drop',e=>{e.preventDefault();const f=e.dataTransfer&&e.dataTransfer.files[0];if(f)importFile(f)});
+/* ===== Module analyzer: Prelim / Midterm / Final module PDFs -> OBTLP ===== */
+const UNITS=[/^(lesson|week|unit|chapter|topic|session)\s*(\d{1,2}|[ivx]{1,4})\b/i,/^module\s*(\d{1,2}|[ivx]{1,4})\b/i];
+const OBJ=/^(learning |lesson |specific )?(objectives?|outcomes?|competenc(y|ies))\b|^at the end of (this|the) (lesson|chapter|unit|module|week|topic|session)|^after (completing|studying|finishing) (this|the)|^by the end of (this|the)|^you will be able to|^students? will be able to/i;
+const ACTH=/^(activity|activities|exercise|laboratory|lab\b|hands-on|workshop|assessment|quiz|task|assignment|performance task|programming|worksheet|problem set|case study|reflection|drill|seatwork|try it)\b/i;
+const REFH=/^(references?|bibliography|sources|suggested readings?|further reading)\b/i;
+const CSRC=/^course (intended |learning )?(outcomes?|objectives?)\b/i;
+const PER=['Prelim','Midterm','Final'],EXN=['PRELIMINARY EXAMINATION','MIDTERM EXAMINATION','FINAL EXAMINATION'];
+const STOPW=/^(In|Since|Until|From|By|Of|On|At|Version|Year|Copyright|Figure|Table|Page|Chapter|Lesson|Unit|Week|January|February|March|April|May|June|July|August|September|October|November|December)$/;
+async function modLines(buf){
+ if(typeof window!=='undefined')pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+ const pdf=await pdfjsLib.getDocument({data:new Uint8Array(buf)}).promise,out=[];
+ for(let n=1;n<=pdf.numPages;n++){const pg=await pdf.getPage(n),H=pg.getViewport({scale:1}).height,tc=await pg.getTextContent();
+  const its=tc.items.filter(i=>i.str&&i.str.trim()).map(i=>({s:i.str,x:i.transform[4],y:H-i.transform[5],w:i.width,fs:Math.hypot(i.transform[2],i.transform[3])||i.height}));
+  clusterLines(its).forEach(l=>out.push({t:l.t,fs:Math.max(...l.items.map(i=>i.fs)),pg:n,y:l.y,H}))}
+ return{lines:out,pages:pdf.numPages}}
+function cleanLines(L,pages){const key=t=>t.toLowerCase().replace(/\d+/g,'#'),cnt={};
+ L.forEach(l=>{(cnt[key(l.t)]=cnt[key(l.t)]||new Set()).add(l.pg)});const lim=Math.max(3,Math.ceil(pages*.35));
+ return L.filter(l=>!/^(page\s*)?\d+(\s*(of|\/)\s*\d+)?$/i.test(l.t)&&!(pages>=4&&cnt[key(l.t)].size>=lim&&l.t.length<90&&(l.y<l.H*.1||l.y>l.H*.9)))}
+const bodyFs=L=>{const m={};L.forEach(l=>{const k=Math.round(l.fs*2)/2;m[k]=(m[k]||0)+l.t.length});return +Object.keys(m).sort((a,b)=>m[b]-m[a])[0]||10};
+const isHead=(l,b)=>{const t=l.t;if(t.length<3||t.length>110||/[,;]$/.test(t))return false;
+ if(UNITS.some(r=>r.test(t))&&t.length<90)return true;if(l.fs>=b*1.18)return true;
+ return t===t.toUpperCase()&&/[A-Z]/.test(t)&&t.split(' ').length<=9&&t.length>=4};
+const stripU=t=>norm(t.replace(UNITS[0],'').replace(UNITS[1],'').replace(/^[\s:.\-–—\d]+/,''));
+function segment(L,b,pages){
+ const cut=idx=>idx.map((s,k)=>({head:L[s],body:L.slice(s+1,idx[k+1]===undefined?L.length:idx[k+1])}));
+ const toc=t=>/\.{3,}\s*\d+\s*$/.test(t);
+ const dedupe=us=>{const m=new Map();us.forEach(u=>{const k=u.head.t.toLowerCase().replace(/[^a-z0-9]/g,'');if(!m.has(k)||m.get(k).body.length<u.body.length)m.set(k,u)});return[...m.values()].sort((a,c)=>L.indexOf(a.head)-L.indexOf(c.head))};
+ for(const r of UNITS){const idx=L.map((l,i)=>r.test(l.t)&&l.t.length<80&&!toc(l.t)?i:-1).filter(i=>i>=0);
+  if(idx.length>=2){const us=dedupe(cut(idx));if(us.length>=2)return{units:us,how:'lesson headings'}}}
+ const hs=L.map((l,i)=>isHead(l,b)&&l.fs>=b*1.18&&!toc(l.t)?i:-1).filter(i=>i>=0);
+ const sizes=[...new Set(hs.map(i=>Math.round(L[i].fs)))].sort((a,c)=>c-a);
+ for(const s of sizes){const idx=hs.filter(i=>Math.round(L[i].fs)===s);if(idx.length>=2&&idx.length<=14)return{units:dedupe(cut(idx)),how:'headings of '+s+' pt'}}
+ const n=Math.min(5,Math.max(1,pages)),per=Math.ceil(pages/n),us=[];
+ for(let k=0;k<n;k++){const ls=L.filter(l=>l.pg>k*per&&l.pg<=(k+1)*per);if(ls.length)us.push({head:ls.find(l=>isHead(l,b))||ls[0],body:ls})}
+ return{units:us,how:'page split (no clear lesson headings found)'}}
+function section(ls,rx,b,max=14){const i=ls.findIndex(l=>rx.test(l.t));if(i<0)return[];
+ const out=ls[i].t.length>45?[ls[i].t]:[];
+ for(let k=i+1;k<ls.length&&out.length<max;k++){const l=ls[k];if(isHead(l,b)&&!MK.test(l.t))break;out.push(l.t)}
+ return toItems(out)}
+function cites(txt){const re=/\b([A-Z][a-z]+(?: et al\.)?(?: (?:&|and) [A-Z][a-z]+)?),? \(?((?:19|20)\d{2})[a-z]?\)/g,o=[];let m;
+ while((m=re.exec(txt))){if(!STOPW.test(m[1])){const c=m[1]+' ('+m[2]+')';if(!o.includes(c))o.push(c)}}return o.slice(0,3)}
+function analyzeUnit(u,b,per){
+ const ls=u.body,txt=ls.map(l=>l.t).join(' '),low=txt.toLowerCase(),title=stripU(u.head.t)||norm(u.head.t);
+ let ob=section(ls,OBJ,b);if(ob.length>1&&/:$/.test(ob[0]))ob=ob.slice(1);
+ const dlo=ob.length?ob.slice(0,2).map(x=>/[.!?]$/.test(x)?x:x+'.').join(' '):'Discuss and apply the concepts of '+title+'.';
+ const subs=[...new Set(ls.filter(l=>isHead(l,b)&&!OBJ.test(l.t)&&!ACTH.test(l.t)&&!REFH.test(l.t)&&!MK.test(l.t)&&l.t!==u.head.t).map(l=>UNITS.some(r=>r.test(l.t))?stripU(l.t):norm(l.t.replace(/^[\d.]+\s+/,'').replace(/[:.]$/,''))).filter(t=>t.length>3&&t.toLowerCase()!==title.toLowerCase()))].slice(0,8);
+ const act=[...new Set(ls.filter(l=>ACTH.test(l.t)&&l.t.length>8).map(l=>l.t.length>110?l.t.slice(0,107)+'...':l.t))].slice(0,3);
+ const has=r=>r.test(low),teach=['Lecture-Discussion',has(/demonstrat|walk-?through|sample code|syntax/)&&'Demonstration',has(/hands-on|laborator|workshop|coding|exercise|practical|try it/)&&'Hands-on practice',has(/case study|scenario/)&&'Case study analysis',has(/\bgroup\b|\bpair\b|collaborat/)&&'Group activity',has(/reflection|journal/)&&'Reflection',has(/problem[- ]solving|solve/)&&'Problem solving'].filter(Boolean).join('; ');
+ const mats=[per+' Module',has(/workbench/)&&'MySQL Workbench',has(/\bppt\b|slides?\b|presentation/)&&'Presentation slides',has(/diagram|flowchart|venn/)&&'Diagrams',has(/cheat ?sheet/)&&'Cheat sheet',has(/sample (database|data)|dataset/)&&'Sample database',has(/video/)&&'Video',has(/handout/)&&'Handouts'].filter(Boolean).join('; ');
+ const cs=cites(txt);
+ return{title,c:[title+'\n'+dlo,subs.length?subs.join('; '):title,teach,act.join('; '),mats,cs.join('; ')||per+' Module'],obj:ob.length>0,subs:subs.length,act:act.length}}
+function analyzeAll(mods,max){
+ const rows=[],rep=[],refs=[];let wk=0,code='',title='',desc='',cilo=[];
+ mods.forEach((m,pi)=>{
+  if(!m){for(let k=0;k<max;k++)rows.push({n:String(++wk),c:['','','','','','']});rows.push({ex:1,n:String(++wk),t:EXN[pi]});rep.push({per:PER[pi],miss:1,units:[]});return}
+  const L=cleanLines(m.lines,m.pages),b=bodyFs(L),g=L.filter(l=>l.pg<=3);
+  if(!code){const mm=g.map(l=>l.t.match(/\b[A-Z]{2,4}\s?\d{3,4}\b/)).find(Boolean);if(mm)code=mm[0]}
+  if(!title){const p1=g.filter(l=>l.pg===(g[0]||{}).pg&&l.t.length>5&&l.t.length<90&&!/university|college|republic|department|prelim|midterm|final|module|prepared|instructor|learning/i.test(l.t)).sort((a,c)=>c.fs-a.fs)[0];if(p1)title=p1.t}
+  if(!desc){const s=section(g,/^course description\b/i,b,8);if(s.length)desc=s.join(' ')}
+  if(!cilo.length){const s=section(g,CSRC,b);if(s.length>1)cilo=s}
+  const ri=L.map(l=>REFH.test(l.t)&&l.t.length<30?1:0).lastIndexOf(1);
+  if(ri>=0)refsFrom(L.slice(ri+1,ri+61).map(l=>l.t)).filter(x=>x.length>25).forEach(x=>{if(!refs.includes(x))refs.push(x)});
+  const sg=segment(L,b,m.pages);let us=sg.units.filter(u=>!REFH.test(u.head.t));
+  while(us.length>max){let bi=0,bs=1e9;for(let i=0;i+1<us.length;i++){const z=us[i].body.length+us[i+1].body.length;if(z<bs){bs=z;bi=i}}
+   const a=us[bi],c=us[bi+1];us.splice(bi,2,{head:{...a.head,t:stripU(a.head.t)+' and '+stripU(c.head.t)},body:[...a.body,c.head,...c.body]})}
+  const R={per:PER[pi],how:sg.how,units:[]};
+  us.forEach(u=>{const a=analyzeUnit(u,b,PER[pi]),n=String(++wk);rows.push({n,c:a.c});R.units.push({n,title:a.title,obj:a.obj,subs:a.subs,act:a.act})});
+  rows.push({ex:1,n:String(++wk),t:EXN[pi]});rep.push(R)});
+ return{d:{code,title,sub:title,desc,cilo:cilo.length?cilo:null,refs:refs.slice(0,15).join('\n'),rows},rep}}
+
+
+/* ---- Analyze modules -> OBTLP ---- */
+let modFiles=[null,null,null],modRes=null,modWeeks=5;
+function openModules(){modRes=null;$('#mTitle').textContent='Analyze modules and create OBTLP';
+ $('#mBody').innerHTML='<p class="small text-muted">Upload the Prelim, Midterm and Final module PDFs (one or more). The analyzer finds the lessons, objectives, activities and references and builds the weekly plan. Anything it cannot find is left blank for you to edit.</p>'
+ +PER.map((p,i)=>`<div class="mb-3"><label class="form-label fw-semibold small mb-1">${p} module (PDF)${modFiles[i]?' <span class="text-success fw-normal">- '+esc(modFiles[i].name)+'</span>':''}</label><input type="file" class="form-control form-control-sm" accept=".pdf" data-slot="${i}"></div>`).join('')
+ +`<div class="d-flex align-items-center gap-2"><label class="small" for="mw">Maximum weeks per period (before each exam)</label><select id="mw" class="form-select form-select-sm w-auto">${[3,4,5,6].map(n=>`<option${n===modWeeks?' selected':''}>${n}</option>`).join('')}</select></div><div class="form-check mt-3"><input class="form-check-input" type="checkbox" id="mai"${aiCfg().key?' checked':''}><label class="form-check-label small" for="mai">&#10024; Use AI to read the modules (better topics, outcomes and activities; sends the module text to Anthropic)</label></div><div id="mst" class="small text-muted mt-3"></div>`;
+ $('#mFoot').innerHTML='<button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button class="btn btn-success" data-md="analyze">Analyze modules</button>';ctx=null;M().show()}
+async function runModules(){if(!modFiles.some(Boolean)){$('#mst').textContent='Choose at least one module PDF first.';return}
+ modWeeks=+$('#mw').value;$('#mst').textContent='Analyzing... this can take a few seconds.';
+ try{if(typeof pdfjsLib==='undefined')throw new Error('The PDF reader could not load. Check your internet connection and reload.');
+  const mods=[];for(const f of modFiles){if(!f){mods.push(null);continue}const m=await modLines(await f.arrayBuffer());
+   if(m.lines.length<5)throw new Error(f.name+' has no readable text (it may be a scanned image).');mods.push(m)}
+  const useAI=$('#mai')&&$('#mai').checked;if(useAI&&!aiCfg().key){$('#mst').textContent='Add your API key in AI settings first, or untick the AI option.';return}
+  $('#mst').textContent=useAI?'AI is reading the modules... this can take up to a minute.':'Analyzing...';
+  modRes=useAI?await aiModules(mods,modWeeks):analyzeAll(mods,modWeeks);showReview()}
+ catch(e){console.error(e);$('#mst').textContent=(e&&e.message)||'Could not analyze those files.'}}
+function showReview(){const{d,rep}=modRes,f=v=>v?'<span class="text-success">found</span>':'<span class="text-warning">suggested</span>';
+ $('#mTitle').textContent='Review the analysis';
+ $('#mBody').innerHTML=`<div class="row g-2 mb-2"><div class="col-4"><label class="form-label small mb-0">Course code</label><input id="mc" class="form-control form-control-sm" value="${esc(d.code)}"></div><div class="col-8"><label class="form-label small mb-0">Course title</label><input id="mt" class="form-control form-control-sm" value="${esc(d.title)}"></div></div>`
+ +rep.map(r=>`<h6 class="mt-3 mb-1">${r.per} module ${r.miss?'<span class="badge text-bg-secondary fw-normal">not uploaded - blank rows added</span>':`<span class="badge ${/^page/.test(r.how)?'text-bg-warning':'text-bg-secondary'} fw-normal">${r.units.length} weeks from ${esc(r.how)}</span>`}</h6>`
+  +(r.units.length?`<table class="table table-sm small mb-0"><thead><tr><th>Week</th><th>Topic</th><th>Objectives</th><th>Subtopics</th><th>Activities</th></tr></thead><tbody>${r.units.map(u=>`<tr><td>${u.n}</td><td>${esc(u.title)}</td><td>${f(u.obj)}</td><td>${u.subs}</td><td>${u.act}</td></tr>`).join('')}</tbody></table>`:'')).join('')
+ +'<p class="small text-muted mt-3 mb-0">Suggested objectives are generated from the topic title. The course description and course outcomes are used only if the modules state them. Teaching activities and materials are inferred from keywords in the lessons, so please review them.</p>';
+ $('#mFoot').innerHTML='<button class="btn btn-outline-secondary me-auto" data-md="back">Back</button><button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button class="btn btn-success" data-md="create">Create OBTLP</button>'}
+document.addEventListener('change',e=>{const s=e.target.dataset&&e.target.dataset.slot;if(s===undefined)return;const f=e.target.files[0]||null;modFiles[+s]=f;
+ e.target.previousElementSibling.innerHTML=PER[+s]+' module (PDF)'+(f?' <span class="text-success fw-normal">- '+esc(f.name)+'</span>':'')});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-md]');if(!b)return;const a=b.dataset.md;
+ if(a==='analyze')runModules();if(a==='back')openModules();
+ if(a==='create'&&modRes){modRes.d.code=$('#mc').value.trim();modRes.d.title=$('#mt').value.trim();modRes.d.sub=modRes.d.title;applyData(modRes.d);M().hide()}});
+$('#bModules').onclick=openModules;
+
+/* ---- AI layer (calls Anthropic directly with the user's own key) ---- */
+const AIK='obtlp-ai-v1',MODELS=['claude-sonnet-5-5','claude-haiku-5-5','claude-opus-5-5'];let pendingName='';
+const aiCfg=()=>{try{return JSON.parse(localStorage.getItem(AIK)||'{}')}catch(e){return{}}};
+async function ai(system,user,max=4096){const c=aiCfg();if(!c.key)throw new Error('Add your API key in AI settings first.');let r;
+ try{r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':c.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:c.model||MODELS[0],max_tokens:max,system,messages:[{role:'user',content:user}]})})}
+ catch(e){throw new Error('Could not reach the AI service. Check your internet connection.')}
+ const j=await r.json().catch(()=>({}));
+ if(!r.ok)throw new Error(r.status===401?'The API key was rejected. Check it in AI settings.':(j.error&&j.error.message)||'AI request failed ('+r.status+').');
+ if(j.stop_reason==='max_tokens')throw new Error('The AI reply was cut off. Try fewer weeks or run it again.');
+ return(j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('')}
+function parseJ(t){t=t.replace(/```json|```/g,'');const a=t.search(/[\[{]/),z=Math.max(t.lastIndexOf('}'),t.lastIndexOf(']'));
+ if(a<0||z<a)throw new Error('The AI reply was not in the expected format. Please try again.');try{return JSON.parse(t.slice(a,z+1))}catch(e){throw new Error('The AI reply could not be read. Please try again.')}}
+const aiJ=async(s,u,m)=>parseJ(await ai(s,u,m));
+const SYS='You are an expert instructional designer for Philippine higher education (CHED outcomes-based education) helping a faculty member at Laguna University complete the Outcomes-Based Teaching and Learning Plan (form LU-AA-FO-43). Write concise, professional, measurable content in the style of the existing plan. Never invent personal names, dates or citations you are unsure of. Reply with valid JSON only: no commentary and no markdown fences.';
+const SCHEMA='JSON shape: {"code":"","title":"","credits":"3 UNITS","prereq":"","description":"","peo":["lead-in line","bullet","   numbered sub-item"],"pilo":["lead-in line","bullet"],"cilo":["lead-in line","bullet"],"references":["APA reference"],"rows":[{"type":"week","n":"1","dlo":"Topic title\\nOne or two measurable outcome sentences","content":"semicolon-separated topics","activities":"","assessments":"","materials":"","references":"short citations"},{"type":"exam","n":"6","label":"PRELIMINARY EXAMINATION"}],"requirements":["..."],"signatories":{"instructors":[{"name":"","position":"Instructor"}],"checkedBy":[{"name":"","position":"Program Chair"},{"name":"","position":"Chief Librarian"}],"recommendingApproval":{"name":"","position":"Dean"},"approvedBy":{"name":"","position":"Vice President for Academic Affairs"}}}. Use empty strings or empty arrays for anything unknown.';
+function fromAI(j){const A=a=>Array.isArray(a)?a.map(String):[],S=x=>x==null?'':String(x);
+ const d={code:S(j.code),title:S(j.title),sub:S(j.title),credits:S(j.credits),prereq:S(j.prereq),desc:S(j.description),peo:A(j.peo),pilo:A(j.pilo),cilo:A(j.cilo),refs:A(j.references).join('\n'),req:A(j.requirements),rows:[]};
+ (j.rows||[]).forEach(r=>{if(r.type==='exam')d.rows.push({ex:1,n:S(r.n),t:S(r.label)||'EXAMINATION'});else d.rows.push({n:S(r.n),c:[r.dlo,r.content,r.activities,r.assessments,r.materials,r.references].map(S)})});
+ const s=j.signatories,P=o=>[S((o||{}).name),S((o||{}).position)];if(s&&typeof s==='object'){const ins=(s.instructors||[]).map(P).filter(x=>x[0]),ck=(Array.isArray(s.checkedBy)?s.checkedBy:[s.checkedBy]).map(P);if(ins.length||ck.some(x=>x[0])||(s.recommendingApproval||{}).name||(s.approvedBy||{}).name)d.sig={instr:ins,chk:ck,rec:P(s.recommendingApproval),app:P(Array.isArray(s.approvedBy)?s.approvedBy[0]:s.approvedBy)}}
+ ['peo','pilo','cilo','req'].forEach(k=>{if(!d[k].length)delete d[k]});return d}
+function planContext(){try{const S=sections(),g=(s,i)=>{const x=S.find(o=>o.id===s);return x&&x.f[i]?getV(x.f[i]):''};
+ const wk=qa('#wk tr').map(tr=>{const c=[...tr.cells];return tr.classList.contains('exam')?c[0].innerText.trim()+' '+c[1].innerText.trim():c[0].innerText.trim()+': '+c[1].innerText.trim().split('\n')[0]}).join('\n');
+ return 'Course: '+g('course',0)+' '+g('course',1)+' ('+g('course',2)+')\nDescription: '+g('course',4)+'\nCourse outcomes:\n'+g('cilo',0)+'\nWeekly topics:\n'+wk}catch(e){return''}}
+function fullPlan(){let o='';sections().forEach(s=>{o+='\n## '+s.id+' - '+s.t+'\n';s.f.forEach(f=>{o+=f.l.replace(/ \(.*$/,'')+': '+getV(f)+'\n'})});
+ o+='\n## weeks\n';qa('#wk tr').forEach(tr=>{const c=[...tr.cells].slice(0,7).map(x=>x.innerText.trim().replace(/\n/g,' / '));
+  o+=tr.classList.contains('exam')?'Week '+c[0]+' EXAM: '+c[1]+'\n':'Week '+c[0]+' | outcomes: '+c[1]+' | content: '+c[2]+' | activities: '+c[3]+' | assessments: '+c[4]+' | materials: '+c[5]+' | references: '+c[6]+'\n'});return o.slice(0,45000)}
+const aiPanel=()=>`<div class="border rounded p-2 bg-light mt-2"><div class="small fw-semibold mb-1">&#10024; AI assist</div><input id="aih" class="form-control form-control-sm mb-2" placeholder="Optional instruction, e.g. use higher-order Bloom verbs, make it more hands-on"><button class="btn btn-sm btn-primary" data-ai="assist">Fill / improve these fields with AI</button><span id="aist" class="small ms-2 text-muted"></span></div>`;
+const aiErr=(el,e)=>{el.className='small ms-2 text-danger';el.textContent=e.message||'Something went wrong.'};
+async function runAssist(){const st=$('#aist');if(!aiCfg().key){openSettings();return}st.className='small ms-2 text-muted';st.textContent='Working...';
+ try{const fs=ctx.fields.map((f,i)=>({label:f.l,format:f.k==='list'||f.k==='peo'?'first line = lead-in, each next line = one bullet'+(f.k==='peo'?'; indent with 3 spaces for numbered sub-items':''):f.k==='ul'?'one item per line':'plain text',value:$('#mf'+i).value}));
+  const u='Document context:\n'+planContext()+'\n\nEditing: '+$('#mTitle').textContent+'\nInstruction: '+($('#aih').value.trim()||'Complete any empty fields and improve the wording of the others while keeping their meaning.')+'\n\nFields:\n'+JSON.stringify(fs)+'\n\nReturn JSON {"values":[...]} with exactly '+fs.length+' strings in the same order. Keep names, codes and numbers unchanged. Follow each field format.';
+  const j=await aiJ(SYS,u,4000);(j.values||[]).forEach((v,i)=>{const el=$('#mf'+i);if(el&&typeof v==='string')el.value=v});
+  st.textContent='Done. Review the text, then click Save to form.'}catch(e){aiErr(st,e)}}
+function openGen(){if(!aiCfg().key){openSettings();return}ctx=null;$('#mTitle').textContent='AI Generate OBTLP';
+ $('#mBody').innerHTML=`<p class="small text-muted">Give AI the basics and it drafts the whole plan: description, course outcomes, every weekly row, references and requirements. It becomes a new saved plan that you can edit.</p>
+ <div class="row g-2 mb-2"><div class="col-4"><label class="form-label small mb-0" for="gc">Course code</label><input id="gc" class="form-control form-control-sm" value="${esc(autoCode())}"></div><div class="col-8"><label class="form-label small mb-0" for="gt">Course title</label><input id="gt" class="form-control form-control-sm"></div></div>
+ <div class="row g-2 mb-2"><div class="col-4"><label class="form-label small mb-0" for="gu">Credits</label><input id="gu" class="form-control form-control-sm" value="3 UNITS"></div><div class="col-8"><label class="form-label small mb-0" for="gw">Weeks per period (before each exam)</label><select id="gw" class="form-select form-select-sm">${[3,4,5,6].map(n=>`<option${n===5?' selected':''}>${n}</option>`).join('')}</select></div></div>
+ <label class="form-label small mb-0" for="gd">Description or topics to cover (optional)</label><textarea id="gd" rows="4" class="form-control form-control-sm mb-2" placeholder="One topic per line, or a short description of the course"></textarea>
+ <label class="form-label small mb-0" for="gi">Other instructions (optional)</label><input id="gi" class="form-control form-control-sm" placeholder="e.g. emphasize hands-on laboratory work, use MySQL 8.4">
+ <div id="gst" class="small mt-3 text-muted"></div>`;
+ $('#mFoot').innerHTML='<button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button class="btn btn-primary" data-ai="gen">&#10024; Generate OBTLP</button>';M().show()}
+const autoCode=()=>{try{return sections().find(s=>s.id==='course').f[0].e.innerText.trim()}catch(e){return''}};
+async function runGen(){const st=$('#gst'),t=$('#gt').value.trim();if(!t){st.textContent='Enter the course title first.';return}
+ const w=+$('#gw').value,tot=3*w+3;st.className='small mt-3 text-muted';st.textContent='AI is drafting the plan... this can take up to a minute.';
+ try{const u='Create a complete OBTLP draft.\nCourse code: '+$('#gc').value.trim()+'\nCourse title: '+t+'\nCredits: '+$('#gu').value.trim()+'\nInstructor notes (topics or description): '+($('#gd').value.trim()||'none')+'\nExtra instructions: '+($('#gi').value.trim()||'none')
+  +'\n\nStructure: '+w+' lesson weeks, then a PRELIMINARY EXAMINATION row; '+w+' lesson weeks, then a MIDTERM EXAMINATION row; '+w+' lesson weeks, then a FINAL EXAMINATION row. Number all rows consecutively ('+tot+' rows in total).\n'+SCHEMA
+  +'\nFill code, title, credits, prereq, description, cilo (lead-in "Upon successful completion of this course, students will be able to:" followed by 5 to 8 bullets that each start with a measurable verb), references (APA, only well-known real textbooks), rows (every lesson week with all six cells filled: dlo = topic title, a line break, then measurable outcomes), and requirements. Leave peo, pilo and signatories empty.';
+  const d=fromAI(await aiJ(SYS,u,10000));if(!d.title)d.title=t;if(!d.code)d.code=$('#gc').value.trim();applyData(d);M().hide()}
+ catch(e){st.className='small mt-3 text-danger';st.textContent=e.message}}
+function aiModules(mods,max){return Promise.all(mods.map(async(m,pi)=>{if(!m)return null;
+  const txt=cleanLines(m.lines,m.pages).map(l=>l.t).join('\n').slice(0,60000);
+  const u='Below is the text of the '+PER[pi]+' module of a course. Analyze it and create the weekly teaching plan rows for this period.\nRules: use at most '+max+' week rows (group related lessons if there are more); base topics, activities and assessments on what the module actually contains; if learning objectives are missing, write measurable outcomes with Bloom verbs; activities, assessments and materials must be concrete (for example "Laboratory exercise: ..."); references are short citations (Author, year) taken from the module.\nReturn JSON: {"code":"","title":"","description":"","cilo":["lead-in","bullet"],"references":["APA"],"weeks":[{"title":"","outcome":"","content":"topics separated by semicolons","activities":"","assessments":"","materials":"","references":""}]}. Use empty values for anything the module does not contain.\n\nMODULE TEXT:\n'+txt;
+  return aiJ(SYS,u,6000)})).then(rs=>{const rows=[],rep=[],refs=[];let wk=0;const d={code:'',title:'',desc:'',cilo:null};
+  rs.forEach((j,pi)=>{if(!j){for(let k=0;k<max;k++)rows.push({n:String(++wk),c:['','','','','','']});rows.push({ex:1,n:String(++wk),t:EXN[pi]});rep.push({per:PER[pi],miss:1,units:[]});return}
+   d.code=d.code||j.code||'';d.title=d.title||j.title||'';d.desc=d.desc||j.description||'';if(!d.cilo&&Array.isArray(j.cilo)&&j.cilo.length>1)d.cilo=j.cilo.map(String);
+   (j.references||[]).forEach(x=>{if(refs.length<15&&!refs.includes(x))refs.push(String(x))});
+   const R={per:PER[pi],how:'AI analysis',units:[]};
+   (j.weeks||[]).slice(0,max).forEach(w=>{const n=String(++wk);rows.push({n,c:[(w.title||'')+'\n'+(w.outcome||''),w.content||'',w.activities||'',w.assessments||'',w.materials||'',w.references||'']});
+    R.units.push({n,title:w.title||'',obj:!!w.outcome,subs:(w.content||'').split(';').filter(x=>x.trim()).length,act:w.activities?1:0})});
+   rows.push({ex:1,n:String(++wk),t:EXN[pi]});rep.push(R)});
+  d.sub=d.title;d.refs=refs.join('\n');d.rows=rows;return{d,rep}})}
+async function runReview(){if(!aiCfg().key){openSettings();return}ctx=null;$('#mTitle').textContent='AI review of this plan';
+ $('#mBody').innerHTML='<p class="text-muted">AI is reviewing the plan... this can take up to a minute.</p>';$('#mFoot').innerHTML='<button class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>';M().show();
+ try{const u='Review this OBTLP as a curriculum quality reviewer. Check: alignment of course outcomes with weekly outcomes and assessments; measurable (Bloom) verbs; every course outcome is covered by some week; variety and fit of assessments; balance of weekly workload; consistency of the course description with the content; grading formulas consistency; reference format (APA); spelling, grammar and numbering of weeks and exams; empty or placeholder fields.\nReturn JSON {"summary":"2 sentences","issues":[{"severity":"high|medium|low","where":"head|peo|pilo|cilo|course|grade|req|sig|week:N|general","issue":"","suggestion":""}]} with at most 12 issues ordered by importance. Only report real problems.\n\nPLAN:\n'+fullPlan();
+  const j=await aiJ(SYS,u,3500),sv={high:'danger',medium:'warning',low:'secondary'};
+  $('#mBody').innerHTML=`<p class="small">${esc(j.summary||'')}</p>`+((j.issues||[]).length?`<ul class="list-group">${j.issues.map(x=>`<li class="list-group-item d-flex gap-2 align-items-start"><span class="badge text-bg-${sv[x.severity]||'secondary'}">${esc(x.severity||'')}</span><div class="flex-grow-1"><div class="small fw-semibold">${esc(x.where||'general')}</div><div class="small">${esc(x.issue||'')}</div><div class="small text-success">${esc(x.suggestion||'')}</div></div>${x.where&&x.where!=='general'?`<button class="btn btn-sm btn-outline-primary" data-go="${esc(x.where)}">Open</button>`:''}</li>`).join('')}</ul>`:'<p class="text-success">No problems found.</p>')}
+ catch(e){$('#mBody').innerHTML='<p class="text-danger">'+esc(e.message)+'</p>'}}
+async function runImprove(btn){if(!aiCfg().key){openSettings();return}const t=btn.innerHTML;btn.disabled=true;btn.textContent='Reading with AI...';
+ try{const{raw,...draft}=pending;const u='The faculty member uploaded an existing syllabus, OBTLP or course document. Extract it into the OBTLP JSON.\n'+SCHEMA+'\nDo not invent content that is not in the document; leave fields empty if absent. Keep wording from the document. In the raw text, table columns may be interleaved, so use the rough automatic extraction as a hint only.\n\nROUGH AUTOMATIC EXTRACTION (may contain mistakes):\n'+JSON.stringify(draft).slice(0,20000)+'\n\nRAW TEXT:\n'+(raw||'').slice(0,50000);
+  const j=fromAI(await aiJ(SYS,u,10000));Object.keys(j).forEach(k=>{const v=j[k];if(Array.isArray(v)?v.length:v)pending[k]=v});$('#mBody').innerHTML=summary(pending,pendingName)}
+ catch(e){alert(e.message)}finally{btn.disabled=false;btn.innerHTML=t}}
+function openSettings(){const c=aiCfg();ctx=null;$('#mTitle').textContent='AI settings';
+ $('#mBody').innerHTML=`<p class="small text-muted">The AI features call Anthropic directly from this page with your own API key. The key is saved only in this browser, so do not save it on a shared computer. Text you send to AI (module text, plan text) is processed by Anthropic and may be billed to your account.</p>
+ <div class="mb-3"><label class="form-label small fw-semibold" for="aik">API key</label><input id="aik" type="password" autocomplete="off" class="form-control" placeholder="sk-ant-..." value="${esc(c.key||'')}"></div>
+ <div class="mb-3"><label class="form-label small fw-semibold" for="aim">Model</label><input id="aim" class="form-control" list="aml" value="${esc(c.model||MODELS[0])}"><datalist id="aml">${MODELS.map(m=>`<option value="${m}">`).join('')}</datalist></div><div id="aitest" class="small"></div>`;
+ $('#mFoot').innerHTML='<button class="btn btn-outline-danger me-auto" data-ai="rmkey">Remove key</button><button class="btn btn-outline-secondary" data-ai="test">Test</button><button class="btn btn-success" data-ai="saveset">Save</button>';M().show()}
+const setCfg=()=>{try{localStorage.setItem(AIK,JSON.stringify({key:$('#aik').value.trim(),model:$('#aim').value.trim()||MODELS[0]}))}catch(e){}};
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-ai]'),g=e.target.closest('[data-go]');
+ if(g){const w=g.dataset.go,m=/^week:(\d+)/.exec(w);if(m){const i=qa('#wk tr').findIndex(tr=>tr.cells[0].innerText.trim()===m[1]);if(i>=0)openWeek(i)}else openSec(w);return}
+ if(!b)return;const a=b.dataset.ai;
+ if(a==='assist')runAssist();if(a==='gen')runGen();if(a==='review')runReview();if(a==='improve')runImprove(b);
+ if(a==='saveset'){setCfg();M().hide();status.textContent='AI settings saved'}
+ if(a==='rmkey'){try{localStorage.removeItem(AIK)}catch(x){}$('#aik').value='';$('#aitest').textContent='Key removed.'}
+ if(a==='test'){setCfg();const t=$('#aitest');t.className='small text-muted';t.textContent='Testing...';try{await ai('Reply with the word OK.','Say OK.',16);t.className='small text-success';t.textContent='Connected. The key and model work.'}catch(x){t.className='small text-danger';t.textContent=x.message}}});
+$('#bGen').onclick=openGen;$('#bAIset').onclick=openSettings;
+
+/* ---- Signatories: Prepared by (1 or more instructors), Checked by, Recommending Approval, Approved by ---- */
+const SIGHTML=`<table class="sg2 sgb" id="sg"><tbody id="sgPrep"></tbody><tbody>
+<tr><td class="lb" contenteditable="true">Checked by:</td><td class="gp"></td><td></td></tr>
+<tr><td class="si"><div class="nm" data-k="chk1n" contenteditable="true" data-ph="NAME">CHRISNA L. FUCIO</div><div class="ps" data-k="chk1p" contenteditable="true" data-ph="Position">Program Chair, Department of Information Technology</div></td><td class="gp"></td><td class="si"><div class="nm" data-k="chk2n" contenteditable="true" data-ph="NAME">JUSTINA P. GARCIA, RL, MLIS</div><div class="ps" data-k="chk2p" contenteditable="true" data-ph="Position">Chief Librarian</div></td></tr>
+<tr><td class="lb" contenteditable="true">Recommending Approval:</td><td class="gp"></td><td class="lb" style="vertical-align:bottom" contenteditable="true">Approved by:</td></tr>
+<tr><td class="si"><div class="nm" data-k="recn" contenteditable="true" data-ph="NAME">JOSELLE A. BANOCNOC</div><div class="ps" data-k="recp" contenteditable="true" data-ph="Position">Dean, College of Computing Studies</div></td><td class="gp"></td><td class="si"><div class="nm" data-k="appn" contenteditable="true" data-ph="NAME">DR. ROSEMARIE D. SABADO</div><div class="ps" data-k="appp" contenteditable="true" data-ph="Position">Vice President for Academic Affairs</div></td></tr>
+</tbody></table>`;
+function prepList(){const t=q('#sgPrep');return t?qa('td.si',t).map(td=>({n:td.querySelector('.nm').innerText.trim(),p:td.querySelector('.ps').innerText.trim()})):[]}
+function renderPrep(list){const t=q('#sgPrep');if(!t)return;const lab=(t.querySelector('.lb')||{}).innerHTML||'Prepared by:';
+ const cell=(x,i)=>x?`<td class="si"><div class="nm" contenteditable="true" data-ph="NAME OF INSTRUCTOR">${esc(x.n)}</div><div class="ps" contenteditable="true" data-ph="Position">${esc(x.p)}</div><button class="btn btn-outline-danger xb no-print" data-sg="del" data-i="${i}" title="Remove this instructor">&#10005; remove</button></td>`:'<td></td>';
+ let r=`<tr><td class="lb" colspan="3" contenteditable="true">${lab}</td></tr>`;
+ for(let i=0;i<list.length;i+=2)r+=`<tr>${cell(list[i],i)}<td class="gp"></td>${cell(list[i+1],i+1)}</tr>`;
+ t.innerHTML=r+`<tr class="no-print"><td colspan="3"><button class="btn btn-sm btn-outline-success py-0" data-sg="add">+ Add instructor</button></td></tr>`}
+function setSig(s){const t=q('table.sg2');if(!t||!s)return;
+ if(s.instr&&s.instr.length)renderPrep(s.instr.map(x=>({n:x[0]||'',p:x[1]||'Instructor'})));
+ const K=(k,v)=>{const e=t.querySelector('[data-k="'+k+'"]');if(e&&v)e.textContent=v},a=s.chk||[];
+ K('chk1n',(a[0]||[])[0]);K('chk1p',(a[0]||[])[1]);K('chk2n',(a[1]||[])[0]);K('chk2p',(a[1]||[])[1]);
+ K('recn',(s.rec||[])[0]);K('recp',(s.rec||[])[1]);K('appn',(s.app||[])[0]);K('appp',(s.app||[])[1])}
+function normSig(s){if(!s)return null;return s.prep?{instr:[s.prep],chk:[s.chk,['','']],rec:s.app[0],app:s.app[1]}:s}
+const sigCount=s=>{s=normSig(s);return s?[...(s.instr||[]),...(s.chk||[]),s.rec,s.app].filter(x=>x&&x[0]).length:0};
+function ensureSig(){if(q('table.sg2'))return;const old=qa('table.f').find(t=>t.classList.contains('sig')),tmp=document.createElement('div');tmp.innerHTML=SIGHTML;const nt=tmp.firstElementChild;
+ let o=null;if(old){const c=old.rows[0].cells,B=(x,i)=>(x.querySelectorAll('b')[i]||{}).textContent||'',P=(x,i)=>(x.querySelectorAll('span')[i]||{}).textContent||'';
+  o={instr:[[B(c[0],1),P(c[0],0)]],chk:[[B(c[1],1),P(c[1],0)]],rec:[B(c[2],1),P(c[2],0)],app:[B(c[2],2),P(c[2],1)]};old.replaceWith(nt)}
+ else{const host=q('.master>tbody>tr>td');if(!host)return;host.appendChild(nt)}
+ renderPrep([{n:'RONALD T. LAVA, MSIT',p:'Instructor'}]);if(o)setSig(o)}
+function sigSection(){const sg=q('table.sg2'),K=k=>sg&&sg.querySelector('[data-k="'+k+'"]'),f=[];
+ if(sg)qa('td.si',qa('#sgPrep',sg)[0]).forEach((td,i)=>{f.push({l:'Prepared by - instructor '+(i+1)+': name',e:td.querySelector('.nm')},{l:'Prepared by - instructor '+(i+1)+': position',e:td.querySelector('.ps')})});
+ [['chk1n','Checked by (left): name'],['chk1p','Checked by (left): position'],['chk2n','Checked by (right): name'],['chk2p','Checked by (right): position'],['recn','Recommending approval: name'],['recp','Recommending approval: position'],['appn','Approved by: name'],['appp','Approved by: position']].forEach(([k,l])=>f.push({l,e:K(k)}));
+ return{id:'sig',t:'Signatories',f:f.filter(x=>x.e)}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-sg]');if(!b)return;const a=b.dataset.sg,inM=!!b.closest('#m');if(inM)applyM();
+ const l=prepList();if(a==='add')l.push({n:'',p:'Instructor'});if(a==='del'&&l.length>1)l.splice(+b.dataset.i,1);if(a==='rem'&&l.length>1)l.pop();
+ renderPrep(l);save();if(inM)openSec('sig')});
+load();refresh();
+</script>
+</body>
+</html>
