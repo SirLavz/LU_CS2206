@@ -1,0 +1,2519 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Database Normalization (1NF, 2NF, 3NF) — Interactive Tutorial & Lab</title>
+  <style>
+    /* ==========================================================================
+       CSS VARIABLES & THEME SYSTEM (Developer Documentation Aesthetic)
+       ========================================================================== */
+    :root {
+      --bg-primary: #f8fafc;
+      --bg-secondary: #ffffff;
+      --bg-tertiary: #f1f5f9;
+      --bg-code: #0f172a;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+      --border-strong: #cbd5e1;
+
+      /* Accent & Semantic Key Colors */
+      --accent: #0a0a23;
+      --accent-highlight: #2563eb;
+      --accent-highlight-soft: rgba(37, 99, 235, 0.1);
+
+      --pk-bg: rgba(245, 158, 11, 0.15);
+      --pk-border: #d97706;
+      --pk-text: #b45309;
+
+      --fk-bg: rgba(59, 130, 246, 0.15);
+      --fk-border: #2563eb;
+      --fk-text: #1d4ed8;
+
+      --ck-bg: rgba(168, 85, 247, 0.15);
+      --ck-border: #9333ea;
+      --ck-text: #7e22ce;
+
+      --dep-bg: rgba(239, 68, 68, 0.14);
+      --dep-border: #dc2626;
+      --dep-text: #b91c1c;
+
+      --success-bg: rgba(16, 185, 129, 0.15);
+      --success-border: #059669;
+      --success-text: #047857;
+
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+      --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -4px rgba(0, 0, 0, 0.04);
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    html.dark {
+      --bg-primary: #0a0a23;
+      --bg-secondary: #1b1b32;
+      --bg-tertiary: #2a2a40;
+      --bg-code: #060616;
+      --text-primary: #f5f6f7;
+      --text-secondary: #d0d0d5;
+      --text-muted: #99a1b3;
+      --border-color: #3b3b4f;
+      --border-strong: #4e4e6a;
+
+      --accent: #f1be32;
+      --accent-highlight: #60a5fa;
+      --accent-highlight-soft: rgba(96, 165, 250, 0.15);
+
+      --pk-bg: rgba(245, 158, 11, 0.2);
+      --pk-border: #f59e0b;
+      --pk-text: #fbbf24;
+
+      --fk-bg: rgba(59, 130, 246, 0.2);
+      --fk-border: #60a5fa;
+      --fk-text: #93c5fd;
+
+      --ck-bg: rgba(168, 85, 247, 0.22);
+      --ck-border: #c084fc;
+      --ck-text: #d8b4fe;
+
+      --dep-bg: rgba(239, 68, 68, 0.2);
+      --dep-border: #f87171;
+      --dep-text: #fca5a5;
+
+      --success-bg: rgba(16, 185, 129, 0.2);
+      --success-border: #34d399;
+      --success-text: #6ee7b7;
+
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
+      --shadow-md: 0 4px 8px rgba(0, 0, 0, 0.45);
+      --shadow-lg: 0 12px 24px rgba(0, 0, 0, 0.5);
+    }
+
+    /* ==========================================================================
+       RESET & BASE TYPOGRAPHY
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.6;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      overflow-x: hidden;
+    }
+
+    code, pre, .mono {
+      font-family: var(--font-mono);
+    }
+
+    /* ==========================================================================
+       STICKY TOP NAVIGATION BAR
+       ========================================================================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background-color: var(--bg-secondary);
+      border-bottom: 1px solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .topbar-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--text-primary);
+    }
+
+    .brand-logo {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: var(--accent-highlight);
+      color: #fff;
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+
+    .brand-sub {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .nav-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.5rem 0.85rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-tertiary);
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .nav-tab:hover {
+      border-color: var(--accent-highlight);
+      color: var(--text-primary);
+    }
+
+    .nav-tab.active {
+      background: var(--accent-highlight);
+      border-color: var(--accent-highlight);
+      color: #ffffff;
+    }
+
+    .nav-tab .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text-muted);
+    }
+
+    .nav-tab.active .status-dot {
+      background: #ffffff;
+    }
+
+    .nav-tab.completed .status-dot {
+      background: #10b981;
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .progress-pill {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.35rem 0.7rem;
+      border-radius: 999px;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+    }
+
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .theme-btn:hover {
+      border-color: var(--accent-highlight);
+    }
+
+    .progress-bar-track {
+      width: 100%;
+      height: 3px;
+      background: var(--bg-tertiary);
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 25%;
+      background: linear-gradient(90deg, #2563eb, #10b981);
+      transition: width 0.35s ease;
+    }
+
+    /* ==========================================================================
+       MAIN CONTAINER & HERO HEADER
+       ========================================================================== */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 1.75rem 1.25rem 4rem;
+    }
+
+    .hero-banner {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 1.75rem 2rem;
+      margin-bottom: 1.75rem;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.3rem 0.7rem;
+      border-radius: 6px;
+      background: var(--accent-highlight-soft);
+      color: var(--accent-highlight);
+      margin-bottom: 0.65rem;
+    }
+
+    .hero-title {
+      font-size: 1.75rem;
+      font-weight: 800;
+      line-height: 1.25;
+      margin-bottom: 0.5rem;
+    }
+
+    .hero-desc {
+      color: var(--text-secondary);
+      max-width: 720px;
+      font-size: 0.96rem;
+    }
+
+    .key-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      background: var(--bg-tertiary);
+      padding: 0.85rem 1rem;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+    }
+
+    /* ==========================================================================
+       KEY & DEPENDENCY BADGES
+       ========================================================================== */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .badge-pk {
+      background: var(--pk-bg);
+      border-color: var(--pk-border);
+      color: var(--pk-text);
+    }
+
+    .badge-fk {
+      background: var(--fk-bg);
+      border-color: var(--fk-border);
+      color: var(--fk-text);
+    }
+
+    .badge-ck {
+      background: var(--ck-bg);
+      border-color: var(--ck-border);
+      color: var(--ck-text);
+    }
+
+    .badge-dep {
+      background: var(--dep-bg);
+      border-color: var(--dep-border);
+      color: var(--dep-text);
+    }
+
+    .badge-ok {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+      color: var(--success-text);
+    }
+
+    /* ==========================================================================
+       CARDS, SECTIONS & BUTTONS
+       ========================================================================== */
+    .module-panel {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .module-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-header {
+      margin-bottom: 1.25rem;
+    }
+
+    .section-header h2 {
+      font-size: 1.45rem;
+      font-weight: 700;
+      margin-bottom: 0.3rem;
+    }
+
+    .section-header p {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+    }
+
+    .card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 1.4rem;
+      margin-bottom: 1.4rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-title {
+      font-size: 1.12rem;
+      font-weight: 700;
+      margin-bottom: 0.65rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.55rem 1.05rem;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      border-color: var(--accent-highlight);
+      transform: translateY(-1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent-highlight);
+      border-color: var(--accent-highlight);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      filter: brightness(1.08);
+    }
+
+    .btn-success {
+      background: #059669;
+      border-color: #059669;
+      color: #ffffff;
+    }
+
+    .btn-danger {
+      background: var(--dep-bg);
+      border-color: var(--dep-border);
+      color: var(--dep-text);
+    }
+
+    .btn-sm {
+      padding: 0.35rem 0.75rem;
+      font-size: 0.8rem;
+    }
+
+    /* ==========================================================================
+       TABLES & RELATIONAL SCHEMA VISUALIZATION
+       ========================================================================== */
+    .table-wrapper {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      background: var(--bg-secondary);
+    }
+
+    .db-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      text-align: left;
+    }
+
+    .db-table-header {
+      background: var(--bg-tertiary);
+      padding: 0.6rem 0.9rem;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .db-table-name {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .db-table th {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 0.65rem 0.85rem;
+      background: var(--bg-tertiary);
+      border-bottom: 1px solid var(--border-color);
+      color: var(--text-primary);
+      white-space: nowrap;
+      transition: background-color 0.2s;
+    }
+
+    .db-table td {
+      padding: 0.6rem 0.85rem;
+      border-bottom: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      white-space: nowrap;
+      transition: background-color 0.2s, color 0.2s;
+    }
+
+    .db-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .db-table th.col-pk, .db-table td.col-pk {
+      background: var(--pk-bg);
+    }
+
+    .db-table th.col-ck, .db-table td.col-ck {
+      background: var(--ck-bg);
+    }
+
+    .db-table th.col-fk, .db-table td.col-fk {
+      background: var(--fk-bg);
+    }
+
+    .db-table th.col-dep, .db-table td.col-dep {
+      background: var(--dep-bg);
+      color: var(--dep-text);
+      font-weight: 600;
+    }
+
+    .db-table th.clickable-col {
+      cursor: pointer;
+    }
+
+    .db-table th.clickable-col:hover {
+      outline: 2px solid var(--accent-highlight);
+      outline-offset: -2px;
+    }
+
+    .cell-multi {
+      background: var(--dep-bg) !important;
+      color: var(--dep-text) !important;
+      font-weight: 600;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .cell-atomic-ok {
+      background: var(--success-bg) !important;
+      color: var(--success-text) !important;
+    }
+
+    /* ==========================================================================
+       MODULE 1 SPECIFIC STYLES (Anomalies, Keys, Cumulative Ladder)
+       ========================================================================== */
+    .callout {
+      padding: 0.95rem 1.1rem;
+      border-radius: 9px;
+      border-left: 4px solid var(--accent-highlight);
+      background: var(--bg-tertiary);
+      font-size: 0.9rem;
+      margin-top: 0.85rem;
+    }
+
+    .callout.danger {
+      border-left-color: var(--dep-border);
+      background: var(--dep-bg);
+    }
+
+    .callout.success {
+      border-left-color: var(--success-border);
+      background: var(--success-bg);
+    }
+
+    .nf-ladder {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .nf-step-card {
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 0.9rem 1.1rem;
+      background: var(--bg-tertiary);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .nf-step-card.active {
+      border-color: var(--accent-highlight);
+      background: var(--bg-secondary);
+      box-shadow: var(--shadow-md);
+    }
+
+    .nf-step-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 700;
+    }
+
+    /* ==========================================================================
+       MODULE 2 WALKTHROUGH STEPPER & INSPECTORS
+       ========================================================================== */
+    .stepper-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.6rem;
+      margin-bottom: 1.25rem;
+    }
+
+    @media (max-width: 720px) {
+      .stepper-bar {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .stage-btn {
+      padding: 0.75rem 0.85rem;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-secondary);
+      color: var(--text-secondary);
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .stage-btn.active {
+      border-color: var(--accent-highlight);
+      background: var(--accent-highlight-soft);
+      color: var(--text-primary);
+    }
+
+    .stage-btn .stage-num {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--accent-highlight);
+      display: block;
+    }
+
+    .stage-btn .stage-label {
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .rule-checklist {
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 0.65rem;
+      margin: 0.9rem 0;
+    }
+
+    .rule-checklist li {
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 0.65rem 0.85rem;
+      font-size: 0.86rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+
+    .er-diagram-box {
+      background: var(--bg-tertiary);
+      border: 1px dashed var(--border-strong);
+      border-radius: 10px;
+      padding: 1rem;
+      margin-top: 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+    }
+
+    /* ==========================================================================
+       MODULE 3 HANDS-ON PERFORMANCE TASK LAB
+       ========================================================================== */
+    .lab-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 1.25rem;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .lab-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .schema-builder-card {
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 0.95rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .col-chip-pool {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-top: 0.55rem;
+    }
+
+    .col-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.35rem 0.65rem;
+      border-radius: 7px;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.15s ease;
+    }
+
+    .col-chip:hover {
+      border-color: var(--accent-highlight);
+    }
+
+    .col-chip.is-pk {
+      background: var(--pk-bg);
+      border-color: var(--pk-border);
+      color: var(--pk-text);
+    }
+
+    .rubric-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.55rem 0.75rem;
+      border-radius: 8px;
+      background: var(--bg-tertiary);
+      margin-bottom: 0.45rem;
+      font-size: 0.86rem;
+    }
+
+    /* ==========================================================================
+       MODULE 4 ASSESSMENT QUIZ
+       ========================================================================== */
+    .quiz-option {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      width: 100%;
+      text-align: left;
+      padding: 0.85rem 1rem;
+      margin-bottom: 0.6rem;
+      border-radius: 9px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .quiz-option:hover:not(:disabled) {
+      border-color: var(--accent-highlight);
+      background: var(--bg-secondary);
+    }
+
+    .quiz-option.selected {
+      border-color: var(--accent-highlight);
+      background: var(--accent-highlight-soft);
+    }
+
+    .quiz-option.correct {
+      border-color: var(--success-border);
+      background: var(--success-bg);
+      color: var(--text-primary);
+    }
+
+    .quiz-option.wrong {
+      border-color: var(--dep-border);
+      background: var(--dep-bg);
+      color: var(--text-primary);
+    }
+
+    .option-letter {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      padding: 0.15rem 0.5rem;
+      border-radius: 5px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-strong);
+      font-size: 0.8rem;
+    }
+
+    .footer-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 2rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--border-color);
+    }
+
+    @media print {
+      .topbar, .footer-nav, .no-print {
+        display: none !important;
+      }
+      body {
+        background: #fff;
+        color: #000;
+      }
+      .card {
+        border: 1px solid #ccc;
+        box-shadow: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       STICKY TOP NAVIGATION BAR
+       ======================================================================== -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-logo">NF</div>
+        <div>
+          <span>DB Normalization Lab</span>
+          <span class="brand-sub">1NF • 2NF • 3NF Interactive Guide</span>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Tutorial Modules">
+        <button class="nav-tab active" data-module="0" onclick="switchModule(0)">
+          <span class="status-dot" id="dot-0"></span>
+          <span>1. Foundations &amp; Keys</span>
+        </button>
+        <button class="nav-tab" data-module="1" onclick="switchModule(1)">
+          <span class="status-dot" id="dot-1"></span>
+          <span>2. 1NF → 2NF → 3NF Walkthrough</span>
+        </button>
+        <button class="nav-tab" data-module="2" onclick="switchModule(2)">
+          <span class="status-dot" id="dot-2"></span>
+          <span>3. Performance Task Lab</span>
+        </button>
+        <button class="nav-tab" data-module="3" onclick="switchModule(3)">
+          <span class="status-dot" id="dot-3"></span>
+          <span>4. Final Assessment</span>
+        </button>
+      </nav>
+
+      <div class="topbar-controls">
+        <span class="progress-pill" id="overall-progress-text">Module 1 of 4</span>
+        <button class="theme-btn" id="theme-toggle" title="Toggle Dark/Light Mode" aria-label="Toggle Dark/Light Mode">
+          <svg id="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg id="icon-moon" style="display:none;" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+    <div class="progress-bar-track">
+      <div class="progress-bar-fill" id="top-progress-fill"></div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- HERO HEADER & KEY LEGEND -->
+    <section class="hero-banner">
+      <div>
+        <div class="hero-badge">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>
+          Relational Database Design Curriculum
+        </div>
+        <h1 class="hero-title">Database Normalization – 1NF, 2NF, and 3NF</h1>
+        <p class="hero-desc">
+          Learn how to structure relational tables to eliminate data redundancy and prevent update, insertion, and deletion anomalies—step-by-step from raw unnormalized tables to Third Normal Form (3NF).
+        </p>
+      </div>
+
+      <div>
+        <div style="font-size:0.76rem; font-weight:700; color:var(--text-muted); margin-bottom:0.4rem; text-transform:uppercase; letter-spacing:0.04em;">Schema Key &amp; Dependency Legend</div>
+        <div class="key-legend">
+          <span class="badge badge-pk">PK Primary Key</span>
+          <span class="badge badge-ck">CK Composite Key</span>
+          <span class="badge badge-fk">FK Foreign Key</span>
+          <span class="badge badge-dep">! Dependency Issue</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         MODULE 1: FOUNDATIONS & KEY CONCEPTS
+         ====================================================================== -->
+    <section id="module-0" class="module-panel active">
+      <div class="section-header">
+        <h2>Module 1: Foundations &amp; Database Key Concepts</h2>
+        <p>Understand why unnormalized tables break data integrity and how relational keys connect split tables cleanly.</p>
+      </div>
+
+      <!-- 1A: Purpose & Interactive Anomaly Simulator -->
+      <div class="card">
+        <div class="card-title">
+          <span>1.1 What is Database Normalization &amp; Why Does It Matter?</span>
+          <span class="badge badge-ok">Interactive Anomaly Simulator</span>
+        </div>
+        <p style="color:var(--text-secondary); margin-bottom:0.9rem;">
+          <strong>Database normalization</strong> is the process of organizing data in a relational database to reduce <strong>data redundancy</strong> (duplicate data) and improve <strong>data integrity</strong>. When all attributes are crammed into a single flat table, three major <strong>data anomalies</strong> occur:
+        </p>
+
+        <div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin-bottom:1rem;">
+          <button class="btn btn-sm" id="anom-btn-none" onclick="simulateAnomaly('none')">Normal View</button>
+          <button class="btn btn-sm btn-danger" id="anom-btn-update" onclick="simulateAnomaly('update')">Simulate Update Anomaly</button>
+          <button class="btn btn-sm btn-danger" id="anom-btn-insert" onclick="simulateAnomaly('insert')">Simulate Insertion Anomaly</button>
+          <button class="btn btn-sm btn-danger" id="anom-btn-delete" onclick="simulateAnomaly('delete')">Simulate Deletion Anomaly</button>
+        </div>
+
+        <div class="table-wrapper">
+          <table class="db-table" id="anomaly-table">
+            <thead>
+              <tr>
+                <th>employee_id</th>
+                <th>name</th>
+                <th>job_code</th>
+                <th>job</th>
+                <th>state_code</th>
+                <th>home_state</th>
+              </tr>
+            </thead>
+            <tbody id="anomaly-tbody">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <div id="anomaly-feedback" class="callout">
+          <strong>Click an anomaly simulator button above</strong> to inspect how redundant rows corrupt data during routine <code>UPDATE</code>, <code>INSERT</code>, or <code>DELETE</code> operations.
+        </div>
+      </div>
+
+      <!-- 1B: Database Keys Explorer -->
+      <div class="card">
+        <div class="card-title">
+          <span>1.2 Database Keys Explorer (PK, FK, and Composite Keys)</span>
+          <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+            <button class="btn btn-sm" onclick="highlightKeyConcept('all')">Show All Keys</button>
+            <button class="btn btn-sm" onclick="highlightKeyConcept('pk')">Primary Key (PK)</button>
+            <button class="btn btn-sm" onclick="highlightKeyConcept('fk')">Foreign Key (FK)</button>
+            <button class="btn btn-sm" onclick="highlightKeyConcept('ck')">Composite Key (CK)</button>
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-bottom:1rem;">
+          <div style="background:var(--bg-tertiary); padding:0.9rem; border-radius:9px; border:1px solid var(--border-color);">
+            <span class="badge badge-pk" style="margin-bottom:0.45rem;">PK Primary Key</span>
+            <p style="font-size:0.86rem; color:var(--text-secondary);">
+              A column (or set of columns) that <strong>uniquely identifies</strong> every record in a table. Cannot contain <code>NULL</code> or duplicate values (e.g., <code>employee_id</code> in <code>employee_data</code>).
+            </p>
+          </div>
+          <div style="background:var(--bg-tertiary); padding:0.9rem; border-radius:9px; border:1px solid var(--border-color);">
+            <span class="badge badge-fk" style="margin-bottom:0.45rem;">FK Foreign Key</span>
+            <p style="font-size:0.86rem; color:var(--text-secondary);">
+              A column in one table that references the <strong>Primary Key</strong> of another table, establishing a relational link between them (e.g., <code>employee_id</code> in <code>employee_wages</code>).
+            </p>
+          </div>
+          <div style="background:var(--bg-tertiary); padding:0.9rem; border-radius:9px; border:1px solid var(--border-color);">
+            <span class="badge badge-ck" style="margin-bottom:0.45rem;">CK Composite Key</span>
+            <p style="font-size:0.86rem; color:var(--text-secondary);">
+              A Primary Key made up of <strong>two or more columns</strong> combined together when no single column can uniquely identify a row on its own (e.g., <code>(employee_id, job_code)</code>).
+            </p>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="table-wrapper">
+            <div class="db-table-header">
+              <span class="db-table-name">employee_data</span>
+              <span class="badge badge-pk">Parent Table</span>
+            </div>
+            <table class="db-table">
+              <thead>
+                <tr>
+                  <th id="key-ed-id" class="col-pk">employee_id <span class="badge badge-pk">PK</span></th>
+                  <th>name</th>
+                  <th>department</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td id="key-ed-id-1" class="col-pk">E001</td>
+                  <td>Alice</td>
+                  <td>Kitchen</td>
+                </tr>
+                <tr>
+                  <td id="key-ed-id-2" class="col-pk">E002</td>
+                  <td>Bob</td>
+                  <td>Floor</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="table-wrapper">
+            <div class="db-table-header">
+              <span class="db-table-name">employee_wages</span>
+              <span class="badge badge-fk">Child Table (Links via FK)</span>
+            </div>
+            <table class="db-table">
+              <thead>
+                <tr>
+                  <th id="key-ew-wid" class="col-pk">wage_id <span class="badge badge-pk">PK</span></th>
+                  <th id="key-ew-eid" class="col-fk">employee_id <span class="badge badge-fk">FK</span></th>
+                  <th>hourly_rate</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="col-pk">W101</td>
+                  <td id="key-ew-eid-1" class="col-fk">E001 → Alice</td>
+                  <td>$24.00</td>
+                </tr>
+                <tr>
+                  <td class="col-pk">W102</td>
+                  <td id="key-ew-eid-2" class="col-fk">E002 → Bob</td>
+                  <td>$21.50</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div id="key-concept-note" class="callout" style="margin-top:0.9rem;">
+          <strong>Relational Link:</strong> <code>employee_wages.employee_id</code> (FK) points directly to <code>employee_data.employee_id</code> (PK). You never need to repeat Alice's name or department inside the wages table!
+        </div>
+      </div>
+
+      <!-- 1C: Cumulative Normal Forms Ladder -->
+      <div class="card">
+        <div class="card-title">
+          <span>1.3 Cumulative Normal Forms Hierarchy (1NF → 2NF → 3NF &amp; Beyond)</span>
+          <span class="badge badge-ok">Industry Standard: 3NF</span>
+        </div>
+        <p style="color:var(--text-secondary); margin-bottom:0.9rem;">
+          Normal forms are <strong>cumulative</strong>: a table cannot be in 2NF unless it already satisfies 1NF, and it cannot be in 3NF unless it already satisfies 2NF. Click each tier below to inspect its core requirement:
+        </p>
+        <div class="nf-ladder" id="nf-ladder">
+          <div class="nf-step-card active" onclick="selectNfTier(0)">
+            <div class="nf-step-header">
+              <span>1NF — First Normal Form (Atomicity &amp; Uniqueness)</span>
+              <span class="badge badge-pk">Foundation</span>
+            </div>
+            <p style="font-size:0.86rem; color:var(--text-secondary); margin-top:0.35rem;">
+              Every cell must hold a single <strong>atomic</strong> value (no lists or comma-separated values), every row must be uniquely identifiable via a Primary Key, and there are no repeating groups/duplicate columns.
+            </p>
+          </div>
+
+          <div class="nf-step-card" onclick="selectNfTier(1)">
+            <div class="nf-step-header">
+              <span>2NF — Second Normal Form (No Partial Dependencies)</span>
+              <span class="badge badge-ck">1NF + Full Key Dependency</span>
+            </div>
+            <p style="font-size:0.86rem; color:var(--text-secondary); margin-top:0.35rem;">
+              Must be in <strong>1NF</strong>, and every non-prime attribute must depend on the <strong>entire</strong> Primary Key—not just part of a Composite Primary Key.
+            </p>
+          </div>
+
+          <div class="nf-step-card" onclick="selectNfTier(2)">
+            <div class="nf-step-header">
+              <span>3NF — Third Normal Form (No Transitive Dependencies)</span>
+              <span class="badge badge-ok">2NF + Direct Key Dependency (Standard)</span>
+            </div>
+            <p style="font-size:0.86rem; color:var(--text-secondary); margin-top:0.35rem;">
+              Must be in <strong>2NF</strong>, and there must be <strong>no transitive dependencies</strong>—meaning a non-key column cannot depend on another non-key column ("the key, the whole key, and nothing but the key").
+            </p>
+          </div>
+
+          <div class="nf-step-card" onclick="selectNfTier(3)">
+            <div class="nf-step-header">
+              <span>BCNF, 4NF, 5NF &amp; 6NF — Higher Normal Forms</span>
+              <span class="badge badge-fk">Specialized Scenarios</span>
+            </div>
+            <p style="font-size:0.86rem; color:var(--text-secondary); margin-top:0.35rem;">
+              Higher forms handle multi-valued dependencies (4NF), join dependencies (5NF), and temporal/irreducible decomposition (6NF). In practice, <strong>3NF</strong> is the industry benchmark for transactional databases because going further can cause excessive joins.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-nav">
+        <span style="font-size:0.85rem; color:var(--text-muted);">Ready to transform the restaurant dataset?</span>
+        <button class="btn btn-primary" onclick="markModuleDone(0); switchModule(1);">Next: Interactive 1NF → 3NF Walkthrough →</button>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         MODULE 2: INTERACTIVE RESTAURANT MANAGEMENT WALKTHROUGH
+         ====================================================================== -->
+    <section id="module-1" class="module-panel">
+      <div class="section-header">
+        <h2>Module 2: Interactive Restaurant Staff Walkthrough (1NF → 2NF → 3NF)</h2>
+        <p>Follow the restaurant employee dataset step by step, inspecting dependencies and splitting tables into 3NF.</p>
+      </div>
+
+      <!-- Stage Switcher -->
+      <div class="stepper-bar">
+        <button class="stage-btn active" id="stage-btn-0" onclick="setWalkthroughStage(0)">
+          <span class="stage-num">STAGE 0</span>
+          <span class="stage-label">Atomicity &amp; 1NF Rules</span>
+        </button>
+        <button class="stage-btn" id="stage-btn-1" onclick="setWalkthroughStage(1)">
+          <span class="stage-num">STAGE 1 (1NF)</span>
+          <span class="stage-label">Composite Key &amp; Partial Deps</span>
+        </button>
+        <button class="stage-btn" id="stage-btn-2" onclick="setWalkthroughStage(2)">
+          <span class="stage-num">STAGE 2 (2NF)</span>
+          <span class="stage-label">Split Tables &amp; Transitive Deps</span>
+        </button>
+        <button class="stage-btn" id="stage-btn-3" onclick="setWalkthroughStage(3)">
+          <span class="stage-num">STAGE 3 (3NF)</span>
+          <span class="stage-label">Fully Normalized Schema</span>
+        </button>
+      </div>
+
+      <!-- STAGE 0 VIEW -->
+      <div id="wt-stage-0" class="card">
+        <div class="card-title">
+          <span>Stage 0: Verifying Atomicity &amp; the 4 Rules of First Normal Form (1NF)</span>
+          <span class="badge badge-pk">Click Any Cell to Verify Atomicity</span>
+        </div>
+        <p style="color:var(--text-secondary); margin-bottom:0.75rem;">
+          Before moving to 2NF or 3NF, our restaurant table must satisfy all four rules of <strong>First Normal Form (1NF)</strong>:
+        </p>
+        <ul class="rule-checklist">
+          <li><strong>Rule 1:</strong> Each cell must contain only a single (atomic) value—no lists like <code>"Chef, Waiter"</code> in one cell.</li>
+          <li><strong>Rule 2:</strong> Every record must be uniquely identifiable (using a Primary Key or Composite Key).</li>
+          <li><strong>Rule 3:</strong> No duplicated rows or repeating groups of columns (e.g., <code>job1</code>, <code>job2</code>).</li>
+          <li><strong>Rule 4:</strong> Each column contains values of a single attribute type per row.</li>
+        </ul>
+
+        <div class="table-wrapper" style="margin-top:0.85rem;">
+          <div class="db-table-header">
+            <span class="db-table-name">restaurant_staff (Atomic 1NF Dataset)</span>
+            <span class="badge badge-ok">5 Rows × 6 Atomic Columns</span>
+          </div>
+          <table class="db-table" id="stage0-table">
+            <thead>
+              <tr>
+                <th>employee_id</th>
+                <th>name</th>
+                <th>job_code</th>
+                <th>job</th>
+                <th>state_code</th>
+                <th>home_state</th>
+              </tr>
+            </thead>
+            <tbody id="stage0-tbody"></tbody>
+          </table>
+        </div>
+        <div id="stage0-cell-feedback" class="callout" style="margin-top:0.85rem;">
+          <strong>Interactive Check:</strong> Click any cell in the table above to inspect its atomicity. Notice how Alice (<code>E001</code>) has two separate rows for <code>J01 (Chef)</code> and <code>J02 (Waiter)</code> instead of cramming both into one cell!
+        </div>
+      </div>
+
+      <!-- STAGE 1 VIEW (1NF -> Partial Dependency Inspector) -->
+      <div id="wt-stage-1" class="card" style="display:none;">
+        <div class="card-title">
+          <span>Stage 1 (1NF): Composite Primary Key &amp; Partial Dependency Inspector</span>
+          <span class="badge badge-ck">CK: (employee_id, job_code)</span>
+        </div>
+        <p style="color:var(--text-secondary); margin-bottom:0.85rem;">
+          In this 1NF table, neither <code>employee_id</code> alone (<code>E001</code> repeats) nor <code>job_code</code> alone (<code>J01</code> repeats) uniquely identifies a row. Together, <code>(employee_id, job_code)</code> form a <strong>Composite Primary Key</strong>.
+          <br><strong>Click any non-key column header below</strong> (<code>name</code>, <code>job</code>, <code>state_code</code>, <code>home_state</code>) to inspect what part of the key it depends on!
+        </p>
+
+        <div class="table-wrapper">
+          <div class="db-table-header">
+            <span class="db-table-name">restaurant_staff_1nf</span>
+            <span class="badge badge-dep">Problem: Partial Dependencies Exist</span>
+          </div>
+          <table class="db-table">
+            <thead>
+              <tr>
+                <th id="s1-col-employee_id" class="col-ck">employee_id <span class="badge badge-ck">CK1</span></th>
+                <th id="s1-col-name" class="clickable-col" onclick="inspectPartialDep('name')">name 🔍</th>
+                <th id="s1-col-job_code" class="col-ck">job_code <span class="badge badge-ck">CK2</span></th>
+                <th id="s1-col-job" class="clickable-col" onclick="inspectPartialDep('job')">job 🔍</th>
+                <th id="s1-col-state_code" class="clickable-col" onclick="inspectPartialDep('state_code')">state_code 🔍</th>
+                <th id="s1-col-home_state" class="clickable-col" onclick="inspectPartialDep('home_state')">home_state 🔍</th>
+              </tr>
+            </thead>
+            <tbody id="stage1-tbody"></tbody>
+          </table>
+        </div>
+
+        <div id="partial-dep-feedback" class="callout danger" style="margin-top:0.9rem;">
+          <strong>Click a column header with 🔍 above</strong> to uncover Partial Dependencies! For example, does <code>job</code> depend on who the employee is, or <em>only</em> on <code>job_code</code>?
+        </div>
+      </div>
+
+      <!-- STAGE 2 VIEW (2NF -> Transitive Dependency Detector) -->
+      <div id="wt-stage-2" class="card" style="display:none;">
+        <div class="card-title">
+          <span>Stage 2 (2NF): Eliminating Partial Dependencies &amp; Detecting Transitive Dependencies</span>
+          <span class="badge badge-ok">2NF Achieved (3 Tables)</span>
+        </div>
+        <p style="color:var(--text-secondary); margin-bottom:0.9rem;">
+          To reach <strong>Second Normal Form (2NF)</strong>, we moved attributes that depended only on <code>employee_id</code> into <code>employees</code>, attributes depending only on <code>job_code</code> into <code>jobs</code>, and kept the junction table <code>employee_roles</code>.
+          <br><strong>Now inspect the <code>employees</code> table:</strong> Click <code>state_code</code> or <code>home_state</code> to detect a <strong>Transitive Dependency</strong>!
+        </p>
+
+        <div class="grid-3">
+          <!-- Table 1: employee_roles -->
+          <div class="table-wrapper">
+            <div class="db-table-header">
+              <span class="db-table-name">employee_roles</span>
+              <span class="badge badge-ck">Junction (2NF)</span>
+            </div>
+            <table class="db-table">
+              <thead>
+                <tr>
+                  <th class="col-ck">employee_id <span class="badge badge-ck">PK/FK</span></th>
+                  <th class="col-ck">job_code <span class="badge badge-ck">PK/FK</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td class="col-ck">E001</td><td class="col-ck">J01</td></tr>
+                <tr><td class="col-ck">E001</td><td class="col-ck">J02</td></tr>
+                <tr><td class="col-ck">E002</td><td class="col-ck">J02</td></tr>
+                <tr><td class="col-ck">E002</td><td class="col-ck">J03</td></tr>
+                <tr><td class="col-ck">E003</td><td class="col-ck">J01</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Table 2: employees (with transitive dependency) -->
+          <div class="table-wrapper">
+            <div class="db-table-header">
+              <span class="db-table-name">employees</span>
+              <span class="badge badge-dep">Has Transitive Dep!</span>
+            </div>
+            <table class="db-table">
+              <thead>
+                <tr>
+                  <th class="col-pk">employee_id <span class="badge badge-pk">PK</span></th>
+                  <th>name</th>
+                  <th id="s2-col-state_code" class="clickable-col" onclick="inspectTransitiveDep()">state_code 🔍</th>
+                  <th id="s2-col-home_state" class="clickable-col" onclick="inspectTransitiveDep()">home_state 🔍</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="col-pk">E001</td>
+                  <td>Alice</td>
+                  <td id="s2-td-sc-1">26</td>
+                  <td id="s2-td-hs-1">Michigan</td>
+                </tr>
+                <tr>
+                  <td class="col-pk">E002</td>
+                  <td>Bob</td>
+                  <td id="s2-td-sc-2">56</td>
+                  <td id="s2-td-hs-2">Wyoming</td>
+                </tr>
+                <tr>
+                  <td class="col-pk">E003</td>
+                  <td>Alice</td>
+                  <td id="s2-td-sc-3">56</td>
+                  <td id="s2-td-hs-3">Wyoming</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Table 3: jobs -->
+          <div class="table-wrapper">
+            <div class="db-table-header">
+              <span class="db-table-name">jobs</span>
+              <span class="badge badge-ok">Clean (2NF/3NF)</span>
+            </div>
+            <table class="db-table">
+              <thead>
+                <tr>
+                  <th class="col-pk">job_code <span class="badge badge-pk">PK</span></th>
+                  <th>job</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td class="col-pk">J01</td><td>Chef</td></tr>
+                <tr><td class="col-pk">J02</td><td>Waiter</td></tr>
+                <tr><td class="col-pk">J03</td><td>Bartender</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="transitive-dep-feedback" class="callout danger" style="margin-top:0.9rem;">
+          <strong>Click <code>state_code</code> or <code>home_state</code> in the <code>employees</code> table above</strong> to see why <code>employees</code> is in 2NF but violates 3NF!
+        </div>
+      </div>
+
+      <!-- STAGE 3 VIEW (3NF -> 4 Normalized Tables) -->
+      <div id="wt-stage-3" class="card" style="display:none;">
+        <div class="card-title">
+          <span>Stage 3 (3NF): Third Normal Form Achieved — 4 Clean Relational Tables</span>
+          <span class="badge badge-ok">3NF Complete • Zero Redundancy</span>
+        </div>
+        <p style="color:var(--text-secondary); margin-bottom:0.95rem;">
+          By extracting <code>home_state</code> into its own <code>states</code> lookup table keyed by <code>state_code</code>, we removed the transitive dependency (<code>employee_id → state_code → home_state</code>). Every non-key column now depends on <strong>the key, the whole key, and nothing but the key</strong>!
+        </p>
+
+        <div class="grid-2">
+          <!-- employees -->
+          <div class="table-wrapper">
+            <div class="db-table-header">
+              <span class="db-table-name">employees</span>
+              <span class="badge badge-ok">3NF</span>
+            </div>
+            <table class="db-table">
+              <thead>
+                <tr>
+                  <th class="col-pk">employee_id <span class="badge badge-pk">PK</span></th>
+                  <th>name</th>
+                  <th class="col-fk">state_code <span class="badge badge-fk">FK</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td class="col-pk">E001</td><td>Alice</td><td class="col-fk">26</td></tr>
+                <tr><td class="col-pk">E002</td><td>Bob</td><td class="col-fk">56</td></tr>
+                <tr><td class="col-pk">E003</td><td>Alice</td><td class="col-fk">56</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- states -->
+          <div class="table-wrapper">
+            <div class="db-table-header">
+              <span class="db-table-name">states</span>
+              <span class="badge badge-ok">3NF Lookup</span>
+            </div>
+            <table class="db-table">
+              <thead>
+                <tr>
+                  <th class="col-pk">state_code <span class="badge badge-pk">PK</span></th>
+                  <th>home_state</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td class="col-pk">26</td><td>Michigan</td></tr>
+                <tr><td class="col-pk">56</td><td>Wyoming</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- employee_roles -->
+          <div class="table-wrapper">
+            <div class="db-table-header">
+              <span class="db-table-name">employee_roles</span>
+              <span class="badge badge-ok">3NF Junction</span>
+            </div>
+            <table class="db-table">
+              <thead>
+                <tr>
+                  <th class="col-ck">employee_id <span class="badge badge-ck">PK/FK</span></th>
+                  <th class="col-ck">job_code <span class="badge badge-ck">PK/FK</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td class="col-ck">E001</td><td class="col-ck">J01</td></tr>
+                <tr><td class="col-ck">E001</td><td class="col-ck">J02</td></tr>
+                <tr><td class="col-ck">E002</td><td class="col-ck">J02</td></tr>
+                <tr><td class="col-ck">E002</td><td class="col-ck">J03</td></tr>
+                <tr><td class="col-ck">E003</td><td class="col-ck">J01</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- jobs -->
+          <div class="table-wrapper">
+            <div class="db-table-header">
+              <span class="db-table-name">jobs</span>
+              <span class="badge badge-ok">3NF Lookup</span>
+            </div>
+            <table class="db-table">
+              <thead>
+                <tr>
+                  <th class="col-pk">job_code <span class="badge badge-pk">PK</span></th>
+                  <th>job</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td class="col-pk">J01</td><td>Chef</td></tr>
+                <tr><td class="col-pk">J02</td><td>Waiter</td></tr>
+                <tr><td class="col-pk">J03</td><td>Bartender</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="er-diagram-box">
+          <div style="font-weight:700; margin-bottom:0.4rem; color:var(--text-primary);">Relational Foreign Key Mapping (3NF Schema):</div>
+          <div>• <strong>employees.state_code</strong> (FK) ──▶ <strong>states.state_code</strong> (PK)</div>
+          <div>• <strong>employee_roles.employee_id</strong> (PK, FK) ──▶ <strong>employees.employee_id</strong> (PK)</div>
+          <div>• <strong>employee_roles.job_code</strong> (PK, FK) ──▶ <strong>jobs.job_code</strong> (PK)</div>
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:1rem;">
+        <button class="btn" id="wt-prev-btn" onclick="prevWalkthroughStage()" disabled>← Previous Stage</button>
+        <button class="btn btn-primary" id="wt-next-btn" onclick="nextWalkthroughStage()">Next Stage →</button>
+      </div>
+
+      <div class="footer-nav">
+        <button class="btn" onclick="switchModule(0)">← Back to Foundations</button>
+        <button class="btn btn-primary" onclick="markModuleDone(1); switchModule(2);">Next: Hands-On Performance Task Lab →</button>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         MODULE 3: PERFORMANCE TASK (HANDS-ON NORMALIZATION LAB)
+         ====================================================================== -->
+    <section id="module-2" class="module-panel">
+      <div class="section-header">
+        <h2>Module 3: Performance Task — Hands-On Schema Normalization Lab</h2>
+        <p>Act as a Database Architect: normalize the raw <strong>University Course Enrollment</strong> table from Unnormalized Form (UNF) all the way to Third Normal Form (3NF).</p>
+      </div>
+
+      <div class="lab-grid">
+        <!-- LEFT: INTERACTIVE TASKS -->
+        <div>
+          <!-- STEP 1: ATOMICITY & COMPOSITE PK -->
+          <div class="card">
+            <div class="card-title">
+              <span>Step 1: Enforce 1NF (Atomicity &amp; Composite Primary Key)</span>
+              <span class="badge" id="lab-step1-badge">Pending</span>
+            </div>
+            <p style="font-size:0.88rem; color:var(--text-secondary); margin-bottom:0.75rem;">
+              The raw university enrollment table below violates <strong>1NF</strong> because <code>course_id</code> and <code>course_title</code> contain comma-separated multi-value lists!
+            </p>
+
+            <div class="table-wrapper" style="margin-bottom:0.8rem;">
+              <table class="db-table" id="lab-raw-table">
+                <thead>
+                  <tr>
+                    <th>student_id</th>
+                    <th>student_name</th>
+                    <th>dept_code</th>
+                    <th>dept_name</th>
+                    <th>course_id</th>
+                    <th>course_title</th>
+                  </tr>
+                </thead>
+                <tbody id="lab-raw-tbody">
+                  <!-- Populated by JS -->
+                </tbody>
+              </table>
+            </div>
+
+            <div style="display:flex; flex-wrap:wrap; gap:0.65rem; align-items:center; justify-content:space-between;">
+              <button class="btn btn-primary btn-sm" id="btn-split-atomic" onclick="labSplitAtomic()">
+                Split Multi-Value Cells into Atomic Rows
+              </button>
+
+              <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
+                <label for="lab-ck-select" style="font-size:0.82rem; font-weight:600;">Select 1NF Composite PK:</label>
+                <select id="lab-ck-select" onchange="labCheckStep1()" style="padding:0.4rem 0.6rem; border-radius:7px; border:1px solid var(--border-strong); background:var(--bg-tertiary); color:var(--text-primary); font-family:var(--font-mono); font-size:0.8rem;">
+                  <option value="">-- Choose Primary Key --</option>
+                  <option value="student_id">student_id</option>
+                  <option value="course_id">course_id</option>
+                  <option value="student_id,course_id">(student_id, course_id)</option>
+                  <option value="student_name,dept_code">(student_name, dept_code)</option>
+                </select>
+              </div>
+            </div>
+            <div id="lab-step1-msg" class="callout" style="margin-top:0.75rem;">
+              Click <strong>"Split Multi-Value Cells into Atomic Rows"</strong> and choose the Composite Primary Key that uniquely identifies each enrollment row.
+            </div>
+          </div>
+
+          <!-- STEP 2: 2NF DECOMPOSITION -->
+          <div class="card">
+            <div class="card-title">
+              <span>Step 2: Achieve 2NF (Eliminate Partial Dependencies)</span>
+              <span class="badge" id="lab-step2-badge">Pending</span>
+            </div>
+            <p style="font-size:0.88rem; color:var(--text-secondary); margin-bottom:0.75rem;">
+              Assign each column from the 1NF table to its proper 2NF table so no non-key attribute depends on only <em>part</em> of <code>(student_id, course_id)</code>. Click a column chip's table selector, and click a column name to toggle its <strong>Primary Key (PK)</strong> status.
+            </p>
+
+            <div class="schema-builder-card">
+              <div style="font-size:0.82rem; font-weight:700; margin-bottom:0.5rem;">Column Assignment &amp; Primary Key Designation:</div>
+              <div id="lab-col-assign-list" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); gap:0.55rem;">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+
+            <button class="btn btn-primary btn-sm" onclick="labValidate2NF()">Validate 2NF Decomposition</button>
+            <div id="lab-step2-msg" class="callout" style="margin-top:0.75rem;">
+              Hint: <code>enrollments</code> needs the Composite PK <code>(student_id, course_id)</code>; <code>students</code> holds student-specific attributes; <code>courses</code> holds course-specific attributes.
+            </div>
+          </div>
+
+          <!-- STEP 3: 3NF DECOMPOSITION -->
+          <div class="card">
+            <div class="card-title">
+              <span>Step 3: Achieve 3NF (Eliminate Transitive Dependency)</span>
+              <span class="badge" id="lab-step3-badge">Pending</span>
+            </div>
+            <p style="font-size:0.88rem; color:var(--text-secondary); margin-bottom:0.75rem;">
+              Look at the <code>students</code> table: <code>student_id → dept_code → dept_name</code>. Identify the transitive dependency below and extract the <code>departments</code> lookup table to reach <strong>3NF</strong>!
+            </p>
+
+            <div style="display:flex; flex-wrap:wrap; gap:0.65rem; align-items:center; margin-bottom:0.75rem;">
+              <select id="lab-trans-select" style="padding:0.45rem 0.65rem; border-radius:7px; border:1px solid var(--border-strong); background:var(--bg-tertiary); color:var(--text-primary); font-family:var(--font-mono); font-size:0.8rem;">
+                <option value="">-- Identify Transitive Dependency --</option>
+                <option value="student_name->dept_code">student_name → dept_code</option>
+                <option value="dept_code->dept_name">dept_code → dept_name (non-key determines non-key)</option>
+                <option value="course_id->course_title">course_id → course_title</option>
+              </select>
+              <button class="btn btn-success btn-sm" onclick="labExtract3NF()">Extract departments(dept_code PK, dept_name)</button>
+            </div>
+
+            <div id="lab-step3-msg" class="callout">
+              Select the transitive dependency in <code>students</code> and extract the <code>departments</code> table to achieve full 3NF.
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: LIVE NORMALIZED SCHEMA PREVIEW & RUBRIC SCORE -->
+        <div>
+          <div class="card" style="position:sticky; top:76px;">
+            <div class="card-title">
+              <span>Live Normalized Schema &amp; Rubric</span>
+              <span class="badge badge-pk" id="lab-total-score">0 / 100 pts</span>
+            </div>
+
+            <!-- Rubric Breakdown -->
+            <div style="margin-bottom:1rem;">
+              <div class="rubric-item">
+                <span>1. 1NF Atomicity (Single Values)</span>
+                <strong class="mono" id="rubric-1">0 / 25</strong>
+              </div>
+              <div class="rubric-item">
+                <span>2. 1NF Composite Key Selection</span>
+                <strong class="mono" id="rubric-2">0 / 25</strong>
+              </div>
+              <div class="rubric-item">
+                <span>3. 2NF Partial Dependency Removal</span>
+                <strong class="mono" id="rubric-3">0 / 25</strong>
+              </div>
+              <div class="rubric-item">
+                <span>4. 3NF Transitive Dependency Removal</span>
+                <strong class="mono" id="rubric-4">0 / 25</strong>
+              </div>
+            </div>
+
+            <div style="font-size:0.82rem; font-weight:700; text-transform:uppercase; letter-spacing:0.04em; color:var(--text-muted); margin-bottom:0.5rem;">
+              Live Normalized Tables Preview
+            </div>
+            <div id="lab-live-tables" style="display:flex; flex-direction:column; gap:0.75rem;">
+              <!-- Dynamically rendered normalized tables -->
+            </div>
+
+            <div style="margin-top:1rem; display:flex; gap:0.5rem; flex-wrap:wrap;">
+              <button class="btn btn-sm" onclick="window.print()">Print / Save Lab Summary</button>
+              <button class="btn btn-sm" onclick="resetLab()">Reset Lab</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-nav">
+        <button class="btn" onclick="switchModule(1)">← Back to Walkthrough</button>
+        <button class="btn btn-primary" onclick="markModuleDone(2); switchModule(3);">Next: Final 10-Question Assessment →</button>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         MODULE 4: FINAL ASSESSMENT & MASTERY CHECK (10 QUESTIONS)
+         ====================================================================== -->
+    <section id="module-3" class="module-panel">
+      <div class="section-header">
+        <h2>Module 4: Final Assessment &amp; Mastery Check</h2>
+        <p>Test your mastery of Database Normalization (1NF, 2NF, 3NF), relational keys, and dependency analysis across 10 scenario-based questions.</p>
+      </div>
+
+      <div class="card" id="quiz-container">
+        <div class="card-title">
+          <span id="quiz-progress-label">Question 1 of 10</span>
+          <div style="display:flex; gap:0.5rem; align-items:center;">
+            <span class="badge badge-fk" id="quiz-category-badge">Foundations</span>
+            <span class="badge badge-ok" id="quiz-score-badge">Score: 0 / 10</span>
+          </div>
+        </div>
+
+        <div id="quiz-question-area">
+          <h3 id="quiz-question-text" style="font-size:1.12rem; margin-bottom:0.85rem; line-height:1.45;"></h3>
+          <div id="quiz-code-snippet" style="display:none; margin-bottom:0.9rem;"></div>
+          <div id="quiz-options-list"></div>
+          <div id="quiz-explanation" class="callout" style="display:none; margin-top:0.9rem;"></div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:1.25rem;">
+          <button class="btn" id="quiz-prev-btn" onclick="prevQuestion()" disabled>← Previous</button>
+          <button class="btn btn-primary" id="quiz-next-btn" onclick="nextQuestion()" disabled>Next Question →</button>
+        </div>
+      </div>
+
+      <!-- Final Results Summary Card -->
+      <div class="card" id="quiz-results-card" style="display:none;">
+        <div class="card-title">
+          <span>Assessment Complete — Mastery Report</span>
+          <span class="badge badge-ok" id="final-grade-badge">100%</span>
+        </div>
+        <p id="final-summary-text" style="font-size:1rem; margin-bottom:1rem; color:var(--text-secondary);"></p>
+        <div id="category-breakdown" class="grid-2" style="margin-bottom:1.25rem;"></div>
+        <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="restartQuiz()">Retake Assessment</button>
+          <button class="btn" onclick="window.print()">Print Certificate / Report</button>
+        </div>
+      </div>
+
+      <div class="footer-nav">
+        <button class="btn" onclick="switchModule(2)">← Back to Performance Task Lab</button>
+        <button class="btn btn-success" onclick="switchModule(0)">Return to Start (Module 1)</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================================================================
+       JAVASCRIPT APPLICATION LOGIC
+       ======================================================================== -->
+  <script>
+    /* ------------------------------------------------------------------------
+       GLOBAL STATE & THEME MANAGEMENT
+       ------------------------------------------------------------------------ */
+    const state = {
+      currentModule: 0,
+      completedModules: [false, false, false, false],
+      walkthroughStage: 0
+    };
+
+    const themeToggleBtn = document.getElementById('theme-toggle');
+    const iconSun = document.getElementById('icon-sun');
+    const iconMoon = document.getElementById('icon-moon');
+
+    themeToggleBtn.addEventListener('click', () => {
+      const html = document.documentElement;
+      const isDark = html.classList.toggle('dark');
+      iconSun.style.display = isDark ? 'block' : 'none';
+      iconMoon.style.display = isDark ? 'none' : 'block';
+    });
+
+    function switchModule(index) {
+      state.currentModule = index;
+      document.querySelectorAll('.module-panel').forEach((panel, idx) => {
+        panel.classList.toggle('active', idx === index);
+      });
+      document.querySelectorAll('.nav-tab').forEach((tab, idx) => {
+        tab.classList.toggle('active', idx === index);
+      });
+      document.getElementById('overall-progress-text').textContent = `Module ${index + 1} of 4`;
+      document.getElementById('top-progress-fill').style.width = `${((index + 1) / 4) * 100}%`;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function markModuleDone(index) {
+      state.completedModules[index] = true;
+      const tab = document.querySelector(`.nav-tab[data-module="${index}"]`);
+      if (tab) tab.classList.add('completed');
+    }
+
+    /* ------------------------------------------------------------------------
+       MODULE 1: ANOMALY SIMULATOR, KEYS EXPLORER & CUMULATIVE LADDER
+       ------------------------------------------------------------------------ */
+    const restaurantRows = [
+      { employee_id: 'E001', name: 'Alice', job_code: 'J01', job: 'Chef', state_code: '26', home_state: 'Michigan' },
+      { employee_id: 'E001', name: 'Alice', job_code: 'J02', job: 'Waiter', state_code: '26', home_state: 'Michigan' },
+      { employee_id: 'E002', name: 'Bob', job_code: 'J02', job: 'Waiter', state_code: '56', home_state: 'Wyoming' },
+      { employee_id: 'E002', name: 'Bob', job_code: 'J03', job: 'Bartender', state_code: '56', home_state: 'Wyoming' },
+      { employee_id: 'E003', name: 'Alice', job_code: 'J01', job: 'Chef', state_code: '56', home_state: 'Wyoming' }
+    ];
+
+    function renderAnomalyTable(mode) {
+      const tbody = document.getElementById('anomaly-tbody');
+      tbody.innerHTML = '';
+
+      let rowsToRender = JSON.parse(JSON.stringify(restaurantRows));
+
+      if (mode === 'insert') {
+        rowsToRender.push({
+          employee_id: 'NULL (!)',
+          name: 'NULL (!)',
+          job_code: 'J04',
+          job: 'Host',
+          state_code: 'NULL (!)',
+          home_state: 'NULL (!)'
+        });
+      }
+
+      rowsToRender.forEach((r, idx) => {
+        const tr = document.createElement('tr');
+        Object.keys(r).forEach(col => {
+          const td = document.createElement('td');
+          td.textContent = r[col];
+
+          if (mode === 'update' && r.employee_id === 'E001' && (col === 'state_code' || col === 'home_state')) {
+            if (idx === 0) {
+              td.textContent = col === 'state_code' ? '06 (Updated)' : 'California (Updated)';
+              td.classList.add('col-pk');
+            } else {
+              td.textContent = col === 'state_code' ? '26 (STALE!)' : 'Michigan (STALE!)';
+              td.classList.add('col-dep');
+            }
+          }
+
+          if (mode === 'insert' && idx === rowsToRender.length - 1) {
+            if (r[col].includes('NULL')) td.classList.add('col-dep');
+            else td.classList.add('col-pk');
+          }
+
+          if (mode === 'delete' && r.employee_id === 'E002' && r.job_code === 'J03') {
+            td.classList.add('col-dep');
+          }
+
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+    }
+
+    function simulateAnomaly(mode) {
+      renderAnomalyTable(mode);
+      const fb = document.getElementById('anomaly-feedback');
+      if (mode === 'none') {
+        fb.className = 'callout';
+        fb.innerHTML = '<strong>Normal View:</strong> Notice how <code>Alice (E001)</code>, <code>Bob (E002)</code>, <code>Chef (J01)</code>, and <code>Wyoming (56)</code> are duplicated across multiple rows.';
+      } else if (mode === 'update') {
+        fb.className = 'callout danger';
+        fb.innerHTML = '<strong>Update Anomaly:</strong> Alice (<code>E001</code>) moves to California (<code>06</code>). If only Row 1 is updated and Row 2 is missed, the database now has conflicting home states for the same employee!';
+      } else if (mode === 'insert') {
+        fb.className = 'callout danger';
+        fb.innerHTML = '<strong>Insertion Anomaly:</strong> Suppose the restaurant creates a new role <code>J04 (Host)</code> before hiring anyone for it. Because <code>employee_id</code> is part of the Primary Key, you cannot insert the job without invalid <code>NULL</code> employee fields!';
+      } else if (mode === 'delete') {
+        fb.className = 'callout danger';
+        fb.innerHTML = '<strong>Deletion Anomaly:</strong> Bob (<code>E002</code>) is the only <code>Bartender (J03)</code>. If Bob leaves and his rows are deleted, the restaurant completely loses the record that job code <code>J03 = Bartender</code> ever existed!';
+      }
+    }
+
+    function highlightKeyConcept(type) {
+      const note = document.getElementById('key-concept-note');
+      const pkEls = [document.getElementById('key-ed-id'), document.getElementById('key-ed-id-1'), document.getElementById('key-ed-id-2'), document.getElementById('key-ew-wid')];
+      const fkEls = [document.getElementById('key-ew-eid'), document.getElementById('key-ew-eid-1'), document.getElementById('key-ew-eid-2')];
+
+      pkEls.forEach(el => el.style.outline = (type === 'pk' || type === 'all') ? '2px solid var(--pk-border)' : 'none');
+      fkEls.forEach(el => el.style.outline = (type === 'fk' || type === 'all') ? '2px solid var(--fk-border)' : 'none');
+
+      if (type === 'pk') {
+        note.innerHTML = '<strong>Primary Key (PK):</strong> Highlighted in amber. <code>employee_id</code> uniquely identifies each worker in <code>employee_data</code>, and <code>wage_id</code> uniquely identifies each wage entry.';
+      } else if (type === 'fk') {
+        note.innerHTML = '<strong>Foreign Key (FK):</strong> Highlighted in blue. <code>employee_wages.employee_id</code> references <code>employee_data.employee_id</code>, enforcing referential integrity.';
+      } else if (type === 'ck') {
+        note.innerHTML = '<strong>Composite Key (CK):</strong> When a single column isn\'t unique (such as in a many-to-many table like <code>employee_roles</code>), combining two columns—<code>(employee_id, job_code)</code>—creates a unique Composite Key.';
+      } else {
+        note.innerHTML = '<strong>Relational Link:</strong> <code>employee_wages.employee_id</code> (FK) points directly to <code>employee_data.employee_id</code> (PK). You never need to repeat Alice\'s name or department inside the wages table!';
+      }
+    }
+
+    function selectNfTier(tierIdx) {
+      document.querySelectorAll('.nf-step-card').forEach((card, idx) => {
+        card.classList.toggle('active', idx === tierIdx);
+      });
+    }
+
+    /* ------------------------------------------------------------------------
+       MODULE 2: INTERACTIVE WALKTHROUGH (1NF -> 2NF -> 3NF)
+       ------------------------------------------------------------------------ */
+    function initWalkthroughTables() {
+      const s0Body = document.getElementById('stage0-tbody');
+      const s1Body = document.getElementById('stage1-tbody');
+      s0Body.innerHTML = '';
+      s1Body.innerHTML = '';
+
+      restaurantRows.forEach(r => {
+        // Stage 0 row
+        const tr0 = document.createElement('tr');
+        Object.entries(r).forEach(([col, val]) => {
+          const td = document.createElement('td');
+          td.textContent = val;
+          td.style.cursor = 'pointer';
+          td.title = 'Click to verify atomicity';
+          td.onclick = () => {
+            document.querySelectorAll('#stage0-tbody td').forEach(c => c.classList.remove('cell-atomic-ok'));
+            td.classList.add('cell-atomic-ok');
+            document.getElementById('stage0-cell-feedback').className = 'callout success';
+            document.getElementById('stage0-cell-feedback').innerHTML =
+              `<strong>Atomic Cell Verified:</strong> Column <code>${col}</code> holds a single indivisible value (<code>"${val}"</code>). No comma-separated lists or nested groups exist.`;
+          };
+          tr0.appendChild(td);
+        });
+        s0Body.appendChild(tr0);
+
+        // Stage 1 row
+        const tr1 = document.createElement('tr');
+        Object.entries(r).forEach(([col, val]) => {
+          const td = document.createElement('td');
+          td.textContent = val;
+          td.dataset.col = col;
+          if (col === 'employee_id' || col === 'job_code') td.classList.add('col-ck');
+          tr1.appendChild(td);
+        });
+        s1Body.appendChild(tr1);
+      });
+    }
+
+    function setWalkthroughStage(stage) {
+      state.walkthroughStage = stage;
+      for (let i = 0; i < 4; i++) {
+        document.getElementById(`stage-btn-${i}`).classList.toggle('active', i === stage);
+        document.getElementById(`wt-stage-${i}`).style.display = (i === stage) ? 'block' : 'none';
+      }
+      document.getElementById('wt-prev-btn').disabled = (stage === 0);
+      document.getElementById('wt-next-btn').disabled = (stage === 3);
+    }
+
+    function prevWalkthroughStage() {
+      if (state.walkthroughStage > 0) setWalkthroughStage(state.walkthroughStage - 1);
+    }
+
+    function nextWalkthroughStage() {
+      if (state.walkthroughStage < 3) setWalkthroughStage(state.walkthroughStage + 1);
+    }
+
+    function inspectPartialDep(colName) {
+      // Reset highlights
+      ['name', 'job', 'state_code', 'home_state'].forEach(c => {
+        document.getElementById(`s1-col-${c}`).classList.remove('col-dep');
+      });
+      document.querySelectorAll('#stage1-tbody td').forEach(td => {
+        td.classList.remove('col-dep');
+      });
+
+      // Highlight selected column
+      document.getElementById(`s1-col-${colName}`).classList.add('col-dep');
+      document.querySelectorAll(`#stage1-tbody td[data-col="${colName}"]`).forEach(td => {
+        td.classList.add('col-dep');
+      });
+
+      const fb = document.getElementById('partial-dep-feedback');
+      fb.className = 'callout danger';
+
+      if (colName === 'job') {
+        fb.innerHTML = `<strong>Partial Dependency Detected on <code>job</code>!</strong><br>
+          <code>job</code> ("Chef", "Waiter", "Bartender") depends <strong>ONLY on <code>job_code</code></strong> (part of the Composite Key), NOT on <code>employee_id</code>. Therefore, <code>job</code> must move to a separate <code>jobs</code> table in 2NF!`;
+      } else {
+        fb.innerHTML = `<strong>Partial Dependency Detected on <code>${colName}</code>!</strong><br>
+          <code>${colName}</code> depends <strong>ONLY on <code>employee_id</code></strong> (part of the Composite Key), NOT on <code>job_code</code>. In 2NF, <code>name</code>, <code>state_code</code>, and <code>home_state</code> must move into an <code>employees</code> table!`;
+      }
+    }
+
+    function inspectTransitiveDep() {
+      document.getElementById('s2-col-state_code').classList.add('col-dep');
+      document.getElementById('s2-col-home_state').classList.add('col-dep');
+      [1, 2, 3].forEach(i => {
+        document.getElementById(`s2-td-sc-${i}`).classList.add('col-dep');
+        document.getElementById(`s2-td-hs-${i}`).classList.add('col-dep');
+      });
+
+      const fb = document.getElementById('transitive-dep-feedback');
+      fb.className = 'callout danger';
+      fb.innerHTML = `<strong>Transitive Dependency Detected!</strong><br>
+        In <code>employees</code>, <code>employee_id</code> (PK) determines <code>state_code</code>, and <code>state_code</code> (a <strong>non-prime attribute</strong>) determines <code>home_state</code> (another <strong>non-prime attribute</strong>):<br>
+        <code>employee_id ──▶ state_code ──▶ home_state</code><br>
+        Because a non-key column determines another non-key column, <code>employees</code> violates 3NF! Click <strong>Stage 3 (3NF)</strong> to extract <code>states(state_code, home_state)</code>.`;
+    }
+
+    /* ------------------------------------------------------------------------
+       MODULE 3: HANDS-ON PERFORMANCE TASK LAB (UNIVERSITY ENROLLMENT)
+       ------------------------------------------------------------------------ */
+    const labRawUnnormalized = [
+      { student_id: 'S101', student_name: 'Maya Lin', dept_code: 'CS', dept_name: 'Computer Science', course_id: 'CS101, MATH201', course_title: 'Intro to Programming, Linear Algebra' },
+      { student_id: 'S102', student_name: 'Liam Patel', dept_code: 'DS', dept_name: 'Data Science', course_id: 'CS101, STAT301', course_title: 'Intro to Programming, Probability' }
+    ];
+
+    const labAtomicRows = [
+      { student_id: 'S101', student_name: 'Maya Lin', dept_code: 'CS', dept_name: 'Computer Science', course_id: 'CS101', course_title: 'Intro to Programming' },
+      { student_id: 'S101', student_name: 'Maya Lin', dept_code: 'CS', dept_name: 'Computer Science', course_id: 'MATH201', course_title: 'Linear Algebra' },
+      { student_id: 'S102', student_name: 'Liam Patel', dept_code: 'DS', dept_name: 'Data Science', course_id: 'CS101', course_title: 'Intro to Programming' },
+      { student_id: 'S102', student_name: 'Liam Patel', dept_code: 'DS', dept_name: 'Data Science', course_id: 'STAT301', course_title: 'Probability' }
+    ];
+
+    const labState = {
+      isAtomic: false,
+      ckSelected: '',
+      step2Valid: false,
+      step3Valid: false,
+      assignments: {
+        student_id: { table: 'enrollments', isPk: true },
+        course_id: { table: 'enrollments', isPk: true },
+        student_name: { table: 'enrollments', isPk: false },
+        dept_code: { table: 'enrollments', isPk: false },
+        dept_name: { table: 'enrollments', isPk: false },
+        course_title: { table: 'enrollments', isPk: false }
+      }
+    };
+
+    function renderLabRawTable() {
+      const tbody = document.getElementById('lab-raw-tbody');
+      tbody.innerHTML = '';
+      const data = labState.isAtomic ? labAtomicRows : labRawUnnormalized;
+
+      data.forEach(row => {
+        const tr = document.createElement('tr');
+        Object.entries(row).forEach(([col, val]) => {
+          const td = document.createElement('td');
+          td.textContent = val;
+          if (!labState.isAtomic && (col === 'course_id' || col === 'course_title')) {
+            td.classList.add('cell-multi');
+          } else if (labState.isAtomic && (col === 'course_id' || col === 'course_title')) {
+            td.classList.add('cell-atomic-ok');
+          }
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+    }
+
+    function labSplitAtomic() {
+      labState.isAtomic = true;
+      document.getElementById('btn-split-atomic').disabled = true;
+      document.getElementById('btn-split-atomic').textContent = '✓ Atomic Rows Created';
+      renderLabRawTable();
+      labCheckStep1();
+      renderLabLivePreview();
+    }
+
+    function labCheckStep1() {
+      const val = document.getElementById('lab-ck-select').value;
+      labState.ckSelected = val;
+      const msg = document.getElementById('lab-step1-msg');
+      const badge = document.getElementById('lab-step1-badge');
+
+      if (labState.isAtomic && val === 'student_id,course_id') {
+        badge.className = 'badge badge-ok';
+        badge.textContent = '1NF Complete (50/50)';
+        msg.className = 'callout success';
+        msg.innerHTML = '<strong>1NF Achieved!</strong> Every cell holds a single atomic value, and <code>(student_id, course_id)</code> uniquely identifies every enrollment record.';
+      } else if (!labState.isAtomic && val === 'student_id,course_id') {
+        badge.className = 'badge badge-dep';
+        badge.textContent = 'Split Cells First';
+        msg.className = 'callout danger';
+        msg.innerHTML = '<strong>Correct Composite Key</strong>, but you still have comma-separated values! Click <strong>"Split Multi-Value Cells into Atomic Rows"</strong>.';
+      } else if (val && val !== 'student_id,course_id') {
+        badge.className = 'badge badge-dep';
+        badge.textContent = 'Invalid Key';
+        msg.className = 'callout danger';
+        msg.innerHTML = `<strong>Not Unique:</strong> <code>${val}</code> repeats across rows in the atomic table. Select <code>(student_id, course_id)</code> as the Composite Primary Key.`;
+      }
+      updateLabRubric();
+    }
+
+    function renderLabColumnAssigner() {
+      const container = document.getElementById('lab-col-assign-list');
+      container.innerHTML = '';
+
+      Object.entries(labState.assignments).forEach(([col, cfg]) => {
+        const box = document.createElement('div');
+        box.style.cssText = 'display:flex; align-items:center; justify-content:space-between; gap:0.4rem; padding:0.45rem 0.6rem; border-radius:8px; background:var(--bg-secondary); border:1px solid var(--border-color);';
+
+        const chip = document.createElement('span');
+        chip.className = `col-chip ${cfg.isPk ? 'is-pk' : ''}`;
+        chip.textContent = `${col}${cfg.isPk ? ' [PK]' : ''}`;
+        chip.title = 'Click to toggle Primary Key status';
+        chip.onclick = () => {
+          labState.assignments[col].isPk = !labState.assignments[col].isPk;
+          labState.step2Valid = false;
+          renderLabColumnAssigner();
+          renderLabLivePreview();
+        };
+
+        const sel = document.createElement('select');
+        sel.style.cssText = 'padding:0.3rem 0.45rem; border-radius:6px; border:1px solid var(--border-strong); background:var(--bg-tertiary); color:var(--text-primary); font-family:var(--font-mono); font-size:0.76rem;';
+        ['enrollments', 'students', 'courses'].forEach(tbl => {
+          const opt = document.createElement('option');
+          opt.value = tbl;
+          opt.textContent = tbl;
+          if (cfg.table === tbl) opt.selected = true;
+          sel.appendChild(opt);
+        });
+        sel.onchange = (e) => {
+          labState.assignments[col].table = e.target.value;
+          labState.step2Valid = false;
+          renderLabLivePreview();
+        };
+
+        box.appendChild(chip);
+        box.appendChild(sel);
+        container.appendChild(box);
+      });
+    }
+
+    function labValidate2NF() {
+      const a = labState.assignments;
+      const msg = document.getElementById('lab-step2-msg');
+      const badge = document.getElementById('lab-step2-badge');
+
+      const enrollmentsOk = a.student_id.table === 'enrollments' && a.student_id.isPk &&
+                            a.course_id.table === 'enrollments' && a.course_id.isPk;
+      const studentsOk = a.student_name.table === 'students' && !a.student_name.isPk &&
+                         a.dept_code.table === 'students' && !a.dept_code.isPk &&
+                         a.dept_name.table === 'students' && !a.dept_name.isPk;
+      const coursesOk = a.course_title.table === 'courses' && !a.course_title.isPk;
+
+      if (enrollmentsOk && studentsOk && coursesOk) {
+        labState.step2Valid = true;
+        badge.className = 'badge badge-ok';
+        badge.textContent = '2NF Complete (25/25)';
+        msg.className = 'callout success';
+        msg.innerHTML = '<strong>2NF Decomposition Verified!</strong> Partial dependencies are eliminated: <code>enrollments</code> tracks <code>(student_id, course_id)</code>, <code>students</code> holds student attributes, and <code>courses</code> holds course attributes.';
+      } else {
+        labState.step2Valid = false;
+        badge.className = 'badge badge-dep';
+        badge.textContent = 'Partial Deps Remain';
+        msg.className = 'callout danger';
+        msg.innerHTML = '<strong>Check Your Schema:</strong><br>• Keep <code>student_id</code> &amp; <code>course_id</code> as PKs in <code>enrollments</code>.<br>• Move <code>student_name</code>, <code>dept_code</code>, and <code>dept_name</code> (non-PK) to <code>students</code>.<br>• Move <code>course_title</code> (non-PK) to <code>courses</code>.';
+      }
+      updateLabRubric();
+      renderLabLivePreview();
+    }
+
+    function labExtract3NF() {
+      const choice = document.getElementById('lab-trans-select').value;
+      const msg = document.getElementById('lab-step3-msg');
+      const badge = document.getElementById('lab-step3-badge');
+
+      if (!labState.step2Valid) {
+        msg.className = 'callout danger';
+        msg.innerHTML = '<strong>Complete Step 2 (2NF) first!</strong> Remember: normal forms are cumulative—you must reach 2NF before applying 3NF.';
+        return;
+      }
+
+      if (choice === 'dept_code->dept_name') {
+        labState.step3Valid = true;
+        badge.className = 'badge badge-ok';
+        badge.textContent = '3NF Complete (25/25)';
+        msg.className = 'callout success';
+        msg.innerHTML = '<strong>3NF Achieved!</strong> You identified <code>student_id → dept_code → dept_name</code> and extracted <code>departments(dept_code PK, dept_name)</code>. Your schema is now in Third Normal Form!';
+      } else {
+        labState.step3Valid = false;
+        badge.className = 'badge badge-dep';
+        badge.textContent = 'Incorrect Dependency';
+        msg.className = 'callout danger';
+        msg.innerHTML = '<strong>Not a Transitive Dependency:</strong> Look inside the <code>students</code> table for two non-key columns where one determines the other (<code>dept_code → dept_name</code>).';
+      }
+      updateLabRubric();
+      renderLabLivePreview();
+    }
+
+    function updateLabRubric() {
+      const p1 = labState.isAtomic ? 25 : 0;
+      const p2 = (labState.isAtomic && labState.ckSelected === 'student_id,course_id') ? 25 : 0;
+      const p3 = labState.step2Valid ? 25 : 0;
+      const p4 = labState.step3Valid ? 25 : 0;
+      const total = p1 + p2 + p3 + p4;
+
+      document.getElementById('rubric-1').textContent = `${p1} / 25`;
+      document.getElementById('rubric-2').textContent = `${p2} / 25`;
+      document.getElementById('rubric-3').textContent = `${p3} / 25`;
+      document.getElementById('rubric-4').textContent = `${p4} / 25`;
+      document.getElementById('lab-total-score').textContent = `${total} / 100 pts`;
+
+      if (total === 100) markModuleDone(2);
+    }
+
+    function renderLabLivePreview() {
+      const container = document.getElementById('lab-live-tables');
+      container.innerHTML = '';
+
+      if (labState.step3Valid) {
+        container.innerHTML = `
+          <div class="table-wrapper">
+            <div class="db-table-header"><span class="db-table-name">enrollments</span><span class="badge badge-ok">3NF Junction</span></div>
+            <table class="db-table">
+              <thead><tr><th class="col-ck">student_id [PK/FK]</th><th class="col-ck">course_id [PK/FK]</th></tr></thead>
+              <tbody>
+                <tr><td class="col-ck">S101</td><td class="col-ck">CS101</td></tr>
+                <tr><td class="col-ck">S101</td><td class="col-ck">MATH201</td></tr>
+                <tr><td class="col-ck">S102</td><td class="col-ck">CS101</td></tr>
+                <tr><td class="col-ck">S102</td><td class="col-ck">STAT301</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-wrapper">
+            <div class="db-table-header"><span class="db-table-name">students</span><span class="badge badge-ok">3NF</span></div>
+            <table class="db-table">
+              <thead><tr><th class="col-pk">student_id [PK]</th><th>student_name</th><th class="col-fk">dept_code [FK]</th></tr></thead>
+              <tbody>
+                <tr><td class="col-pk">S101</td><td>Maya Lin</td><td class="col-fk">CS</td></tr>
+                <tr><td class="col-pk">S102</td><td>Liam Patel</td><td class="col-fk">DS</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-wrapper">
+            <div class="db-table-header"><span class="db-table-name">departments</span><span class="badge badge-ok">3NF Lookup</span></div>
+            <table class="db-table">
+              <thead><tr><th class="col-pk">dept_code [PK]</th><th>dept_name</th></tr></thead>
+              <tbody>
+                <tr><td class="col-pk">CS</td><td>Computer Science</td></tr>
+                <tr><td class="col-pk">DS</td><td>Data Science</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-wrapper">
+            <div class="db-table-header"><span class="db-table-name">courses</span><span class="badge badge-ok">3NF Lookup</span></div>
+            <table class="db-table">
+              <thead><tr><th class="col-pk">course_id [PK]</th><th>course_title</th></tr></thead>
+              <tbody>
+                <tr><td class="col-pk">CS101</td><td>Intro to Programming</td></tr>
+                <tr><td class="col-pk">MATH201</td><td>Linear Algebra</td></tr>
+                <tr><td class="col-pk">STAT301</td><td>Probability</td></tr>
+              </tbody>
+            </table>
+          </div>
+        `;
+        return;
+      }
+
+      if (labState.step2Valid) {
+        container.innerHTML = `
+          <div class="table-wrapper">
+            <div class="db-table-header"><span class="db-table-name">enrollments</span><span class="badge badge-ok">2NF</span></div>
+            <table class="db-table">
+              <thead><tr><th class="col-ck">student_id [PK]</th><th class="col-ck">course_id [PK]</th></tr></thead>
+              <tbody>
+                <tr><td class="col-ck">S101</td><td class="col-ck">CS101</td></tr>
+                <tr><td class="col-ck">S101</td><td class="col-ck">MATH201</td></tr>
+                <tr><td class="col-ck">S102</td><td class="col-ck">CS101</td></tr>
+                <tr><td class="col-ck">S102</td><td class="col-ck">STAT301</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-wrapper">
+            <div class="db-table-header"><span class="db-table-name">students</span><span class="badge badge-dep">2NF (Needs 3NF)</span></div>
+            <table class="db-table">
+              <thead><tr><th class="col-pk">student_id [PK]</th><th>student_name</th><th class="col-dep">dept_code</th><th class="col-dep">dept_name</th></tr></thead>
+              <tbody>
+                <tr><td class="col-pk">S101</td><td>Maya Lin</td><td class="col-dep">CS</td><td class="col-dep">Computer Science</td></tr>
+                <tr><td class="col-pk">S102</td><td>Liam Patel</td><td class="col-dep">DS</td><td class="col-dep">Data Science</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-wrapper">
+            <div class="db-table-header"><span class="db-table-name">courses</span><span class="badge badge-ok">2NF/3NF</span></div>
+            <table class="db-table">
+              <thead><tr><th class="col-pk">course_id [PK]</th><th>course_title</th></tr></thead>
+              <tbody>
+                <tr><td class="col-pk">CS101</td><td>Intro to Programming</td></tr>
+                <tr><td class="col-pk">MATH201</td><td>Linear Algebra</td></tr>
+                <tr><td class="col-pk">STAT301</td><td>Probability</td></tr>
+              </tbody>
+            </table>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="callout">
+          Complete Step 1 and Step 2 on the left to generate your decomposed 2NF and 3NF relational tables here in real time.
+        </div>
+      `;
+    }
+
+    function resetLab() {
+      labState.isAtomic = false;
+      labState.ckSelected = '';
+      labState.step2Valid = false;
+      labState.step3Valid = false;
+      labState.assignments = {
+        student_id: { table: 'enrollments', isPk: true },
+        course_id: { table: 'enrollments', isPk: true },
+        student_name: { table: 'enrollments', isPk: false },
+        dept_code: { table: 'enrollments', isPk: false },
+        dept_name: { table: 'enrollments', isPk: false },
+        course_title: { table: 'enrollments', isPk: false }
+      };
+
+      document.getElementById('btn-split-atomic').disabled = false;
+      document.getElementById('btn-split-atomic').textContent = 'Split Multi-Value Cells into Atomic Rows';
+      document.getElementById('lab-ck-select').value = '';
+      document.getElementById('lab-trans-select').value = '';
+      document.getElementById('lab-step1-badge').className = 'badge';
+      document.getElementById('lab-step1-badge').textContent = 'Pending';
+      document.getElementById('lab-step2-badge').className = 'badge';
+      document.getElementById('lab-step2-badge').textContent = 'Pending';
+      document.getElementById('lab-step3-badge').className = 'badge';
+      document.getElementById('lab-step3-badge').textContent = 'Pending';
+
+      renderLabRawTable();
+      renderLabColumnAssigner();
+      renderLabLivePreview();
+      updateLabRubric();
+    }
+
+    /* ------------------------------------------------------------------------
+       MODULE 4: 10-QUESTION ASSESSMENT QUIZ
+       ------------------------------------------------------------------------ */
+    const quizQuestions = [
+      {
+        category: 'Foundations & Anomalies',
+        question: 'What are the two primary goals of database normalization?',
+        options: [
+          'Increasing query execution speed by duplicating columns and removing all foreign keys',
+          'Reducing data redundancy and maintaining data integrity across relational tables',
+          'Converting relational SQL tables into unstructured JSON documents',
+          'Eliminating the need for Primary Keys in transactional tables'
+        ],
+        answer: 1,
+        explanation: 'Database normalization structures relational tables to minimize duplicate data (redundancy) and protect data integrity by preventing insertion, update, and deletion anomalies.'
+      },
+      {
+        category: 'Data Anomalies',
+        question: 'In an unnormalized table where Bob (E002) is the only employee with job J03 (Bartender), deleting Bob\'s row causes the database to lose all record that J03 = Bartender. What is this called?',
+        options: [
+          'Insertion Anomaly',
+          'Update Anomaly',
+          'Deletion Anomaly',
+          'Transitive Anomaly'
+        ],
+        answer: 2,
+        explanation: 'A Deletion Anomaly occurs when deleting a record unintentionally erases other valuable facts stored in that same row (such as the existence and title of job J03).'
+      },
+      {
+        category: 'Relational Keys',
+        question: 'Which statement accurately describes a Composite Primary Key?',
+        options: [
+          'A Primary Key that automatically increments integers starting at 1',
+          'A Primary Key composed of two or more columns combined to uniquely identify each row',
+          'Any Foreign Key that references two different parent tables simultaneously',
+          'A non-key column that determines another non-key column'
+        ],
+        answer: 1,
+        explanation: 'When no single column can uniquely identify every row (such as employee_id or job_code individually in employee_roles), combining two or more columns forms a Composite Primary Key.'
+      },
+      {
+        category: 'First Normal Form (1NF)',
+        question: 'A table stores an employee\'s skills in a single column as "SQL, Python, Docker". Which normal form does this directly violate?',
+        options: [
+          'First Normal Form (1NF) — because cells must contain single atomic values',
+          'Second Normal Form (2NF) — because skills is a transitive dependency',
+          'Third Normal Form (3NF) — because skills is a foreign key',
+          'Boyce-Codd Normal Form (BCNF) only'
+        ],
+        answer: 0,
+        explanation: 'First Normal Form (1NF) requires every cell to contain a single, indivisible (atomic) value—no comma-separated lists or repeating groups.'
+      },
+      {
+        category: 'Cumulative Rules',
+        question: 'Can a relational table be in Third Normal Form (3NF) if it contains a partial dependency?',
+        options: [
+          'Yes, as long as it has no transitive dependencies',
+          'Yes, if it uses a Composite Primary Key',
+          'No, because normal forms are cumulative—3NF requires 2NF, which forbids partial dependencies',
+          'No, because 1NF forbids partial dependencies'
+        ],
+        answer: 2,
+        explanation: 'Normal forms build cumulatively on one another: 3NF requires 2NF, and 2NF requires 1NF. Therefore, a 3NF table cannot have partial dependencies.'
+      },
+      {
+        category: 'Second Normal Form (2NF)',
+        question: 'In a 1NF table with Composite Primary Key (employee_id, job_code), the column "job" depends ONLY on "job_code". What type of dependency is this?',
+        options: [
+          'Full Functional Dependency',
+          'Partial Dependency',
+          'Transitive Dependency',
+          'Multi-Valued Dependency'
+        ],
+        answer: 1,
+        explanation: 'Because "job" depends on only part of the Composite Key (job_code) rather than the entire key (employee_id, job_code), it is a Partial Dependency and violates 2NF.'
+      },
+      {
+        category: 'Third Normal Form (3NF)',
+        question: 'In the table employees(employee_id PK, name, state_code, home_state), why does "home_state" violate Third Normal Form (3NF)?',
+        options: [
+          'home_state is not an atomic value',
+          'home_state depends partially on employee_id',
+          'home_state (a non-prime attribute) depends transitively on state_code (another non-prime attribute)',
+          'employee_id cannot be a Primary Key in 3NF'
+        ],
+        answer: 2,
+        explanation: 'employee_id determines state_code, and state_code determines home_state (employee_id → state_code → home_state). This transitive dependency between non-key attributes violates 3NF.'
+      },
+      {
+        category: 'Schema Diagnosis',
+        snippet: 'Table: orders(order_id [PK], customer_id, customer_email, order_date)',
+        question: 'Examine the table above. Assuming customer_id uniquely determines customer_email, what is the highest normal form this table currently satisfies?',
+        options: [
+          'Unnormalized Form (UNF)',
+          'First Normal Form (1NF) only',
+          'Second Normal Form (2NF) — because it has a single-column PK and atomic values, but fails 3NF due to customer_id → customer_email',
+          'Third Normal Form (3NF)'
+        ],
+        answer: 2,
+        explanation: 'With atomic values and a single-column Primary Key (order_id), there are no partial dependencies, so it is in 2NF. However, order_id → customer_id → customer_email is a transitive dependency, so it fails 3NF.'
+      },
+      {
+        category: 'Relational Keys',
+        question: 'After splitting states(state_code PK, home_state) out of employees(employee_id PK, name, state_code), what role does state_code play inside the employees table?',
+        options: [
+          'Composite Primary Key',
+          'Foreign Key (FK) referencing states.state_code',
+          'Transitive Attribute',
+          'Unnormalized Lookup Key'
+        ],
+        answer: 1,
+        explanation: 'In employees, state_code acts as a Foreign Key (FK) linking each employee to their corresponding state record in the states lookup table.'
+      },
+      {
+        category: 'Industry Standards',
+        question: 'Which normal form is widely considered the industry standard for most relational database schemas?',
+        options: [
+          'First Normal Form (1NF)',
+          'Second Normal Form (2NF)',
+          'Third Normal Form (3NF)',
+          'Sixth Normal Form (6NF)'
+        ],
+        answer: 2,
+        explanation: 'Third Normal Form (3NF) is the industry standard because it eliminates major redundancy and anomalies without over-fragmenting tables into excessive joins.'
+      }
+    ];
+
+    const quizState = {
+      currentIdx: 0,
+      userAnswers: new Array(quizQuestions.length).fill(null)
+    };
+
+    function renderQuizQuestion() {
+      const q = quizQuestions[quizState.currentIdx];
+      const userAns = quizState.userAnswers[quizState.currentIdx];
+
+      document.getElementById('quiz-progress-label').textContent = `Question ${quizState.currentIdx + 1} of ${quizQuestions.length}`;
+      document.getElementById('quiz-category-badge').textContent = q.category;
+
+      const correctCount = quizState.userAnswers.reduce((acc, ans, i) => acc + (ans === quizQuestions[i].answer ? 1 : 0), 0);
+      document.getElementById('quiz-score-badge').textContent = `Score: ${correctCount} / ${quizQuestions.length}`;
+
+      document.getElementById('quiz-question-text').textContent = q.question;
+
+      const snippetEl = document.getElementById('quiz-code-snippet');
+      if (q.snippet) {
+        snippetEl.style.display = 'block';
+        snippetEl.innerHTML = `<div class="er-diagram-box" style="margin-top:0;">${q.snippet}</div>`;
+      } else {
+        snippetEl.style.display = 'none';
+      }
+
+      const optsContainer = document.getElementById('quiz-options-list');
+      optsContainer.innerHTML = '';
+      const letters = ['A', 'B', 'C', 'D'];
+
+      q.options.forEach((optText, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'quiz-option';
+        if (userAns !== null) {
+          btn.disabled = true;
+          if (idx === q.answer) btn.classList.add('correct');
+          else if (idx === userAns) btn.classList.add('wrong');
+        }
+
+        btn.innerHTML = `<span class="option-letter">${letters[idx]}</span><span>${optText}</span>`;
+        btn.onclick = () => selectQuizAnswer(idx);
+        optsContainer.appendChild(btn);
+      });
+
+      const expEl = document.getElementById('quiz-explanation');
+      if (userAns !== null) {
+        expEl.style.display = 'block';
+        const isCorrect = userAns === q.answer;
+        expEl.className = `callout ${isCorrect ? 'success' : 'danger'}`;
+        expEl.innerHTML = `<strong>${isCorrect ? 'Correct!' : 'Incorrect:'}</strong> ${q.explanation}`;
+      } else {
+        expEl.style.display = 'none';
+      }
+
+      document.getElementById('quiz-prev-btn').disabled = (quizState.currentIdx === 0);
+      const nextBtn = document.getElementById('quiz-next-btn');
+      nextBtn.disabled = (userAns === null);
+      nextBtn.textContent = (quizState.currentIdx === quizQuestions.length - 1) ? 'Finish & View Results' : 'Next Question →';
+    }
+
+    function selectQuizAnswer(optionIdx) {
+      if (quizState.userAnswers[quizState.currentIdx] !== null) return;
+      quizState.userAnswers[quizState.currentIdx] = optionIdx;
+      renderQuizQuestion();
+    }
+
+    function prevQuestion() {
+      if (quizState.currentIdx > 0) {
+        quizState.currentIdx--;
+        renderQuizQuestion();
+      }
+    }
+
+    function nextQuestion() {
+      if (quizState.currentIdx < quizQuestions.length - 1) {
+        quizState.currentIdx++;
+        renderQuizQuestion();
+      } else {
+        showQuizResults();
+      }
+    }
+
+    function showQuizResults() {
+      markModuleDone(3);
+      document.getElementById('quiz-container').style.display = 'none';
+      const resCard = document.getElementById('quiz-results-card');
+      resCard.style.display = 'block';
+
+      let correct = 0;
+      const catStats = {};
+
+      quizQuestions.forEach((q, idx) => {
+        if (!catStats[q.category]) catStats[q.category] = { total: 0, right: 0 };
+        catStats[q.category].total++;
+        if (quizState.userAnswers[idx] === q.answer) {
+          correct++;
+          catStats[q.category].right++;
+        }
+      });
+
+      const pct = Math.round((correct / quizQuestions.length) * 100);
+      document.getElementById('final-grade-badge').textContent = `${correct} / ${quizQuestions.length} (${pct}%)`;
+      document.getElementById('final-summary-text').textContent =
+        pct >= 80
+          ? `Outstanding work! You scored ${pct}% and demonstrated strong mastery of 1NF atomicity, 2NF partial dependency elimination, and 3NF transitive dependency resolution.`
+          : `You scored ${pct}%. Review the category breakdown below and revisit any modules before retaking the assessment.`;
+
+      const breakdownEl = document.getElementById('category-breakdown');
+      breakdownEl.innerHTML = '';
+      Object.entries(catStats).forEach(([cat, st]) => {
+        const div = document.createElement('div');
+        div.className = 'rubric-item';
+        div.innerHTML = `<span>${cat}</span><strong class="mono">${st.right} / ${st.total}</strong>`;
+        breakdownEl.appendChild(div);
+      });
+    }
+
+    function restartQuiz() {
+      quizState.currentIdx = 0;
+      quizState.userAnswers = new Array(quizQuestions.length).fill(null);
+      document.getElementById('quiz-results-card').style.display = 'none';
+      document.getElementById('quiz-container').style.display = 'block';
+      renderQuizQuestion();
+    }
+
+    /* ------------------------------------------------------------------------
+       INITIALIZATION ON WINDOW LOAD
+       ------------------------------------------------------------------------ */
+    window.onload = function () {
+      renderAnomalyTable('none');
+      initWalkthroughTables();
+      renderLabRawTable();
+      renderLabColumnAssigner();
+      renderLabLivePreview();
+      renderQuizQuestion();
+    };
+  </script>
+</body>
+</html>
